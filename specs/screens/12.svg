@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="720" viewBox="0 0 1200 720"><title>Контрольное мероприятие</title><g font-family="DejaVu Sans, sans-serif">
+<rect x="0" y="0" width="1200" height="720" rx="0" fill="#f4f6fa" stroke="none"/>
+<rect x="0" y="0" width="1200" height="54" rx="0" fill="#114780" stroke="none"/>
+<text x="18" y="35" font-size="22" fill="#fff" font-weight="400">☰</text>
+<text x="71" y="34" font-size="17" fill="#fff" font-weight="700">Личный кабинет</text>
+<text x="953" y="33" font-size="14" fill="#fff" font-weight="400">Школа Икс     •     И. Петров  ⌄</text>
+<rect x="0" y="54" width="55" height="666" rx="0" fill="#355da0" stroke="none"/>
+<text x="17" y="114" font-size="22" fill="#fff" font-weight="400">⌂</text>
+<text x="17" y="175" font-size="22" fill="#fff" font-weight="400">▦</text>
+<rect x="0" y="204" width="55" height="48" rx="0" fill="#5379b5" stroke="none"/>
+<text x="17" y="236" font-size="22" fill="#fff" font-weight="400">◈</text>
+<text x="17" y="297" font-size="22" fill="#fff" font-weight="400">▤</text>
+<text x="17" y="358" font-size="22" fill="#fff" font-weight="400">☑</text>
+<text x="17" y="419" font-size="22" fill="#fff" font-weight="400">☆</text>
+<text x="17" y="480" font-size="22" fill="#fff" font-weight="400">?</text>
+<rect x="55" y="688" width="1145" height="32" rx="0" fill="#114780" stroke="none"/>
+<text x="78" y="709" font-size="12" fill="#fff" font-weight="400">ДГТУ   /   Школа Икс</text>
+<text x="1010" y="709" font-size="12" fill="#fff" font-weight="400">Временный доступ</text>
+<text x="99" y="92" font-size="14" fill="#1268b9" font-weight="400">Школа Икс    /    Вайб-кодинг и AI-инструменты разработки</text>
+<text x="98" y="139" font-size="26" fill="#17283c" font-weight="700">Редактирование контрольного мероприятия</text>
+<text x="100" y="195" font-size="13" fill="#566b82" font-weight="400">Название</text>
+<rect x="100" y="205" width="555" height="43" rx="4" fill="#fff" stroke="#c5d2e0"/>
+<text x="113" y="232" font-size="15" fill="#17283c" font-weight="400">Защита проекта</text>
+<text x="678" y="195" font-size="13" fill="#566b82" font-weight="400">Группа</text>
+<rect x="678" y="205" width="305" height="43" rx="4" fill="#fff" stroke="#c5d2e0"/>
+<text x="691" y="232" font-size="15" fill="#17283c" font-weight="400">ИКС-1     ⌄</text>
+<text x="100" y="282" font-size="13" fill="#566b82" font-weight="400">Начало</text>
+<rect x="100" y="292" width="325" height="43" rx="4" fill="#fff" stroke="#c5d2e0"/>
+<text x="113" y="319" font-size="15" fill="#17283c" font-weight="400">15.12.2026   14:15</text>
+<text x="446" y="282" font-size="13" fill="#566b82" font-weight="400">Срок сдачи</text>
+<rect x="446" y="292" width="325" height="43" rx="4" fill="#fff" stroke="#c5d2e0"/>
+<text x="459" y="319" font-size="15" fill="#17283c" font-weight="400">17.12.2026   10:05</text>
+<text x="792" y="282" font-size="13" fill="#566b82" font-weight="400">Максимум</text>
+<rect x="792" y="292" width="191" height="43" rx="4" fill="#fff" stroke="#c5d2e0"/>
+<text x="805" y="319" font-size="15" fill="#17283c" font-weight="400">10</text>
+<text x="100" y="382" font-size="13" fill="#566b82" font-weight="400">Критерий 1</text>
+<rect x="100" y="392" width="669" height="43" rx="4" fill="#fff" stroke="#c5d2e0"/>
+<text x="113" y="419" font-size="15" fill="#17283c" font-weight="400">Работа прототипа</text>
+<text x="792" y="382" font-size="13" fill="#566b82" font-weight="400">Баллы</text>
+<rect x="792" y="392" width="191" height="43" rx="4" fill="#fff" stroke="#c5d2e0"/>
+<text x="805" y="419" font-size="15" fill="#17283c" font-weight="400">6</text>
+<text x="100" y="467" font-size="13" fill="#566b82" font-weight="400">Критерий 2</text>
+<rect x="100" y="477" width="669" height="43" rx="4" fill="#fff" stroke="#c5d2e0"/>
+<text x="113" y="504" font-size="15" fill="#17283c" font-weight="400">Обоснование решения</text>
+<text x="792" y="467" font-size="13" fill="#566b82" font-weight="400">Баллы</text>
+<rect x="792" y="477" width="191" height="43" rx="4" fill="#fff" stroke="#c5d2e0"/>
+<text x="805" y="504" font-size="15" fill="#17283c" font-weight="400">4</text>
+<text x="100" y="564" font-size="15" fill="#566b82" font-weight="400">Сумма по критериям    10 из 10</text>
+<rect x="100" y="594" width="220" height="40" rx="5" fill="#114780" stroke="#114780"/>
+<text x="114" y="620" font-size="14" fill="#fff" font-weight="700">Сохранить изменения</text>
+<rect x="338" y="594" width="183" height="40" rx="5" fill="#fff" stroke="#dce4ed"/>
+<text x="352" y="620" font-size="14" fill="#114780" font-weight="700">Добавить критерий</text></g></svg>

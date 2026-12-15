@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="390" height="810" viewBox="0 0 390 810"><title>Посещаемость на телефоне</title><g font-family="DejaVu Sans, sans-serif">
+<rect x="0" y="0" width="390" height="810" rx="0" fill="#f4f6fa" stroke="none"/>
+<rect x="0" y="0" width="390" height="54" rx="0" fill="#114780" stroke="none"/>
+<text x="18" y="35" font-size="22" fill="#fff" font-weight="400">☰</text>
+<text x="71" y="34" font-size="17" fill="#fff" font-weight="700">Личный кабинет</text>
+<text x="308" y="34" font-size="15" fill="#fff" font-weight="400">И. П.  ⌄</text>
+<text x="18" y="102" font-size="24" fill="#17283c" font-weight="700">Посещаемость</text>
+<text x="18" y="141" font-size="16" fill="#566b82" font-weight="400">15 декабря   •   14:15   •   ИКС-1</text>
+<rect x="18" y="174" width="354" height="134" rx="4" fill="#fff" stroke="none"/>
+<text x="33" y="211" font-size="17" fill="#17283c" font-weight="700">Анна Белова</text>
+<rect x="33" y="240" width="320" height="40" rx="5" fill="#114780" stroke="#114780"/>
+<text x="47" y="266" font-size="14" fill="#fff" font-weight="700">Присутствовал     ⌄</text>
+<rect x="18" y="321" width="354" height="134" rx="4" fill="#fff" stroke="none"/>
+<text x="33" y="358" font-size="17" fill="#17283c" font-weight="700">Илья Орлов</text>
+<rect x="33" y="387" width="320" height="40" rx="5" fill="#114780" stroke="#114780"/>
+<text x="47" y="413" font-size="14" fill="#fff" font-weight="700">Отсутствовал     ⌄</text>
+<rect x="18" y="468" width="354" height="134" rx="4" fill="#fff" stroke="none"/>
+<text x="33" y="505" font-size="17" fill="#17283c" font-weight="700">Ева Соколова</text>
+<rect x="33" y="534" width="320" height="40" rx="5" fill="#fff" stroke="#dce4ed"/>
+<text x="47" y="560" font-size="14" fill="#114780" font-weight="700">Не отмечено     ⌄</text>
+<text x="19" y="654" font-size="15" fill="#566b82" font-weight="400">Отмечено 2 из 3</text>
+<rect x="18" y="683" width="354" height="40" rx="5" fill="#114780" stroke="#114780"/>
+<text x="32" y="709" font-size="14" fill="#fff" font-weight="700">Сохранить черновик</text>
+<rect x="18" y="739" width="354" height="40" rx="5" fill="#fff" stroke="#dce4ed"/>
+<text x="32" y="765" font-size="14" fill="#114780" font-weight="700">Передать ведомость</text></g></svg>

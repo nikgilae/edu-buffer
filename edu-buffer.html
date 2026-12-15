@@ -1,0 +1,1071 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Edu Buffer · Техническое задание</title>
+<style>body{max-width:1080px;margin:0 auto;padding:3vw 5vw 10vh;font:17px/1.6 system-ui,sans-serif;color:#182b44}header{border-bottom:4px solid #155592;padding-bottom:24px}h1{font-size:clamp(31px,5vw,58px);line-height:1.12;margin:18px 0}h2{margin-top:64px;color:#114780;font-size:30px;line-height:1.25}h3{margin-top:34px;line-height:1.28}p{max-width:86ch}a{color:#125da2;margin-right:24px;display:inline-block;padding:5px 0}svg{max-width:100%;height:auto;border:1px solid #dae2eb;box-sizing:border-box;display:block}figure{margin:0 0 45px;break-inside:avoid}small{color:#436885}strong{color:#114780}@media print{body{font-size:11pt;padding:0}svg{max-height:190mm}h2{break-before:page}h3{break-after:avoid}p{break-inside:avoid}nav{display:none}}</style>
+<header><small>ДГТУ　 /　 ШКОЛА ИКС　　 ·　　 15 ДЕКАБРЯ 2026</small><h1>Edu Buffer</h1><b>Техническое задание на временный кабинет приглашённого преподавателя</b><p>Амброзяк Никита Сергеевич　·　Версия 1.0　·　Подготовка к разработке</p><nav>
+<a href="#s0">Требования</a>
+<a href="#s1">18 макетов</a>
+<a href="#s2">Архитектура</a>
+<a href="#s3">Структура</a>
+<a href="#s4">Приёмка</a>
+<a href="#s5">Стартовое задание</a>
+</nav></header>
+<h2 id="s0">Продукт и сценарии</h2>
+<h3>Кто и с чем работает</h3>
+<p>Я проверяю, сможет ли преподаватель самостоятельно подготовить и провести занятие до получения штатного доступа. Узнаваемый путь в кабинете одновременно знакомит его с Edu. В демо я использую один модуль «Вайб-кодинг и AI-инструменты разработки», две группы и три пары. Время московское.</p>
+<p>L1 · 15.12.2026, 14:15–15:50 · ИКС-1 · 1-424 · Постановка задачи.</p>
+<p>L2 · 15.12.2026, 16:00–17:35 · ИКС-2 · 1-424 · Прототип.</p>
+<p>L3 · 17.12.2026, 08:30–10:05 · ИКС-1 · 2-201 · Защита проекта.</p>
+<p>В ИКС-1 учатся Анна Белова, Илья Орлов и Ева Соколова. В ИКС-2 учатся Лев Котов и Нина Лукина. Я использую вымышленные имена и разные идентификаторы.</p>
+<p>Даниил выдаёт временные логин и пароль. Преподаватель ведёт назначенные занятия. В демо один ответственный принимает материалы, рассматривает переносы и сверяет передачу. В рабочей версии я разделяю эти права по назначениям. Выдача логина сама по себе не даёт прав согласования.</p>
+<h3>Вход и навигация</h3>
+<p><strong>FR-01</strong>. Когда преподаватель входит по действующим временным данным, система открывает «Школа Икс» и показывает его модуль, ближайшую пару, группы, контакты и памятку. При ошибке входа показывается общее сообщение. После истечения доступа система закрывает сессию и предлагает обратиться к Даниилу. Сохранённая работа остаётся у ответственного.</p>
+<p><strong>FR-06</strong>. Когда пользователь раскрывает левую полосу значков, система показывает подписи. Из расписания открывается карточка пары, из неё по ссылке дисциплины открывается модуль. Возврат восстанавливает дату, режим, фильтры и позицию. В памятке доступны действия «Подготовить план», «Запросить перенос», «Отметить посещаемость» и контакт по каждому вопросу.</p>
+<h3>Модуль и расписание</h3>
+<p><strong>FR-02</strong>. Когда преподаватель раскрывает «Тематический план», система показывает номер, дисциплину, тему, тип встречи, преподавателя, описание и часы. Тему и описание можно править для каждой своей пары. Черновик допускает пустые темы. При передаче система подсвечивает каждую пропущенную тему и переводит фокус к первой. Получателю видна последняя переданная версия.</p>
+<p><strong>FR-07</strong>. Когда пользователь меняет вид между списком, днём, неделей и месяцем, система сохраняет выбранную дату и режим «Моё» или «Общее». В «Общем» видны разрешённые расписания школы с фильтрами по группе и преподавателю. Журнал доступен только по назначению. День и неделя показывают шкалу времени, месяц открывает день по числу. Пустой день содержит переход к ближайшей паре.</p>
+<p><strong>FR-03</strong>. Когда преподаватель меняет дату, время или аудиторию в заявке, система требует причину и хотя бы одно отличие от исходной пары. Конец позже начала. Пока заявка на рассмотрении, повторное нажатие открывает её. Ответственный видит оба варианта, согласует либо отклоняет и оставляет комментарий. Решение видно в карточке. Пара меняется только после обновления из Edu. Если исходная пара изменилась раньше решения, нужна повторная сверка.</p>
+<h3>Журнал и учебные материалы</h3>
+<p><strong>FR-04</strong>. Когда преподаватель открывает посещаемость, система показывает состав выбранной группы на дату пары. Начальное значение «Не отмечено». Преподаватель самостоятельно выбирает «Присутствовал» или «Отсутствовал», сохраняет неполный черновик и исправляет его. Действия старосты не требуются.</p>
+<p><strong>FR-05</strong>. Когда сохранены все отметки, преподаватель передаёт ведомость получателю. При пропусках видны число и фамилии. Получатель видит пару, группу, автора, время, версию и все строки только для чтения. При изменении состава группы перед передачей система требует сверки, сохраняя уже введённые значения по идентификаторам.</p>
+<p><strong>FR-08</strong>. Когда преподаватель добавляет документ, он выбирает модуль, тип, название и файл. Система проверяет содержимое, формат и размер, показывает статус и позволяет скачать, заменить новой версией или убрать черновик. Предлагаю для пилота PDF и DOCX до 20 МиБ. При сбое замены прежний файл остаётся доступен.</p>
+<p><strong>FR-09</strong>. Когда преподаватель открывает силлабус, он заполняет цели, результаты, порядок работы и оценивания, прикрепляет документ и просматривает связанные темы и КМ. Для передачи нужны заполненные разделы. Изменение связанной версии плана или КМ помечает силлабус для сверки. Переданный снимок остаётся прежним.</p>
+<p><strong>FR-10</strong>. Когда преподаватель создаёт или редактирует контрольное мероприятие (КМ), он задаёт название, группы модуля, начало, срок сдачи, критерии и максимальный балл. Срок позже начала, веса критериев положительны и в сумме равны максимуму. После публикации КМ появляется в журнале назначенных групп. Просрочка видна отдельно и допускает исправление оценки.</p>
+<p><strong>FR-11</strong>. Когда преподаватель выставляет баллы по критериям, система вычисляет сумму. Пустое поле отличается от нуля. Значение за пределами критерия блокирует сохранение. Для исправления сохранённого результата нужны причина и запись в истории с прежним и новым значением, временем и автором. При наличии оценок изменение шкалы или удаление оценённой группы блокируется до отдельной миграции. Название и срок можно исправить с сохранением истории.</p>
+<h3>Версии и переход в Edu</h3>
+<p><strong>FR-12</strong>. Когда есть несохранённые изменения, система предлагает сохранить их перед передачей. Каждая сущность имеет собственную нумерацию с 1. Повтор той же передачи возвращает прежнюю версию. Ошибка оставляет прошлую версию доступной и позволяет повторить операцию. Сохранение черновика, передача ответственному и подтверждение Edu показаны раздельно.</p>
+<p><strong>FR-13</strong>. После появления официального доступа ответственный сверяет преподавателя, модуль, пары, группы и студентов по идентификаторам. Система показывает готовые записи, пропуски и расхождения. Отправляются только сверенные версии. Конфликт требует решения по конкретной записи. После подтверждения всех записей ответственный закрывает временный доступ. До этого видна сводка оставшихся действий.</p>
+<h2 id="s1">Статические макеты</h2>
+<p>Я использовал снимки кабинета ДГТУ как ориентир для навигации, цветов, календаря и структуры модуля. Формы редактирования, сверку и экраны телефона я предлагаю как проектные решения. Каждый экран показывает отдельное состояние.</p>
+<figure><h3>01 · Временный вход</h3>
+<p><strong>FR-01</strong> · Вход по данным Даниила. При истёкшем доступе вместо формы показывается контакт для продления.</p>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="720" viewBox="0 0 1200 720"><title>Временный вход</title><g font-family="DejaVu Sans, sans-serif">
+<rect x="0" y="0" width="1200" height="720" rx="0" fill="#f4f6fa" stroke="none"/>
+<rect x="0" y="0" width="1200" height="54" rx="0" fill="#114780" stroke="none"/>
+<text x="18" y="35" font-size="22" fill="#fff" font-weight="400">☰</text>
+<text x="71" y="34" font-size="17" fill="#fff" font-weight="700">Личный кабинет</text>
+<text x="953" y="33" font-size="14" fill="#fff" font-weight="400">Школа Икс     •     И. Петров  ⌄</text>
+<rect x="0" y="54" width="55" height="666" rx="0" fill="#355da0" stroke="none"/>
+<text x="17" y="114" font-size="22" fill="#fff" font-weight="400">⌂</text>
+<rect x="0" y="143" width="55" height="48" rx="0" fill="#5379b5" stroke="none"/>
+<text x="17" y="175" font-size="22" fill="#fff" font-weight="400">▦</text>
+<text x="17" y="236" font-size="22" fill="#fff" font-weight="400">◈</text>
+<text x="17" y="297" font-size="22" fill="#fff" font-weight="400">▤</text>
+<text x="17" y="358" font-size="22" fill="#fff" font-weight="400">☑</text>
+<text x="17" y="419" font-size="22" fill="#fff" font-weight="400">☆</text>
+<text x="17" y="480" font-size="22" fill="#fff" font-weight="400">?</text>
+<rect x="55" y="688" width="1145" height="32" rx="0" fill="#114780" stroke="none"/>
+<text x="78" y="709" font-size="12" fill="#fff" font-weight="400">ДГТУ   /   Школа Икс</text>
+<text x="1010" y="709" font-size="12" fill="#fff" font-weight="400">Временный доступ</text>
+<rect x="375" y="105" width="510" height="510" rx="4" fill="#fff" stroke="none"/>
+<text x="420" y="165" font-size="16" fill="#114780" font-weight="700">Школа Икс</text>
+<text x="420" y="211" font-size="28" fill="#17283c" font-weight="700">Временный вход</text>
+<text x="420" y="246" font-size="15" fill="#566b82" font-weight="400">Введите данные, которые выдал Даниил.</text>
+<text x="420" y="294" font-size="13" fill="#566b82" font-weight="400">Логин</text>
+<rect x="420" y="304" width="413" height="43" rx="4" fill="#fff" stroke="#c5d2e0"/>
+<text x="433" y="331" font-size="15" fill="#17283c" font-weight="400">teacher.demo</text>
+<text x="420" y="380" font-size="13" fill="#566b82" font-weight="400">Пароль</text>
+<rect x="420" y="390" width="413" height="43" rx="4" fill="#fff" stroke="#c5d2e0"/>
+<text x="433" y="417" font-size="15" fill="#17283c" font-weight="400">•••••••••••</text>
+<rect x="420" y="473" width="413" height="40" rx="5" fill="#114780" stroke="#114780"/>
+<text x="434" y="499" font-size="14" fill="#fff" font-weight="700">Войти в личный кабинет</text>
+<text x="420" y="560" font-size="15" fill="#114780" font-weight="400">Помощь со входом</text></g></svg></figure>
+<figure><h3>02 · Расписание · список</h3>
+<p><strong>FR-07</strong> · Из режима списка можно открыть календарь. При смене режима сохраняется выбранная дата.</p>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="720" viewBox="0 0 1200 720"><title>Расписание · список</title><g font-family="DejaVu Sans, sans-serif">
+<rect x="0" y="0" width="1200" height="720" rx="0" fill="#f4f6fa" stroke="none"/>
+<rect x="0" y="0" width="1200" height="54" rx="0" fill="#114780" stroke="none"/>
+<text x="18" y="35" font-size="22" fill="#fff" font-weight="400">☰</text>
+<text x="71" y="34" font-size="17" fill="#fff" font-weight="700">Личный кабинет</text>
+<text x="953" y="33" font-size="14" fill="#fff" font-weight="400">Школа Икс     •     И. Петров  ⌄</text>
+<rect x="0" y="54" width="55" height="666" rx="0" fill="#355da0" stroke="none"/>
+<text x="17" y="114" font-size="22" fill="#fff" font-weight="400">⌂</text>
+<rect x="0" y="143" width="55" height="48" rx="0" fill="#5379b5" stroke="none"/>
+<text x="17" y="175" font-size="22" fill="#fff" font-weight="400">▦</text>
+<text x="17" y="236" font-size="22" fill="#fff" font-weight="400">◈</text>
+<text x="17" y="297" font-size="22" fill="#fff" font-weight="400">▤</text>
+<text x="17" y="358" font-size="22" fill="#fff" font-weight="400">☑</text>
+<text x="17" y="419" font-size="22" fill="#fff" font-weight="400">☆</text>
+<text x="17" y="480" font-size="22" fill="#fff" font-weight="400">?</text>
+<rect x="55" y="688" width="1145" height="32" rx="0" fill="#114780" stroke="none"/>
+<text x="78" y="709" font-size="12" fill="#fff" font-weight="400">ДГТУ   /   Школа Икс</text>
+<text x="1010" y="709" font-size="12" fill="#fff" font-weight="400">Временный доступ</text>
+<rect x="281" y="81" width="96" height="40" rx="5" fill="#114780" stroke="#114780"/>
+<text x="295" y="107" font-size="14" fill="#fff" font-weight="700">Моё</text>
+<rect x="386" y="81" width="107" height="40" rx="5" fill="#fff" stroke="#dce4ed"/>
+<text x="400" y="107" font-size="14" fill="#114780" font-weight="700">Общее</text>
+<rect x="802" y="81" width="155" height="40" rx="5" fill="#fff" stroke="#dce4ed"/>
+<text x="816" y="107" font-size="14" fill="#114780" font-weight="700">Календарь</text>
+<rect x="281" y="135" width="166" height="59" rx="4" fill="#114780" stroke="none"/>
+<text x="294" y="155" font-size="12" fill="#fff" font-weight="400">Подразделение</text>
+<text x="294" y="180" font-size="16" fill="#fff" font-weight="700">Школа Икс</text>
+<rect x="451" y="135" width="166" height="59" rx="4" fill="#114780" stroke="none"/>
+<text x="464" y="155" font-size="12" fill="#fff" font-weight="400">Учебный год</text>
+<text x="464" y="180" font-size="16" fill="#fff" font-weight="700">2026–2027</text>
+<rect x="621" y="135" width="166" height="59" rx="4" fill="#114780" stroke="none"/>
+<text x="634" y="155" font-size="12" fill="#fff" font-weight="400">Семестр</text>
+<text x="634" y="180" font-size="16" fill="#fff" font-weight="700">Осень</text>
+<rect x="791" y="135" width="166" height="59" rx="4" fill="#114780" stroke="none"/>
+<text x="804" y="155" font-size="12" fill="#fff" font-weight="400">Неделя</text>
+<text x="804" y="180" font-size="16" fill="#fff" font-weight="700">16 неделя</text>
+<rect x="281" y="212" width="676" height="41" rx="4" fill="#114780" stroke="none"/>
+<text x="298" y="239" font-size="16" fill="#fff" font-weight="700">Вторник      15.12.2026</text>
+<rect x="281" y="260" width="676" height="112" rx="4" fill="#fff" stroke="none"/>
+<rect x="281" y="260" width="97" height="112" rx="4" fill="#057da9" stroke="none"/>
+<text x="302" y="305" font-size="17" fill="#fff" font-weight="700">14:15</text>
+<text x="302" y="339" font-size="16" fill="#fff" font-weight="400">15:50</text>
+<text x="396" y="290" font-size="16" fill="#17283c" font-weight="700">Вайб-кодинг и AI-инструменты разработки</text>
+<text x="396" y="319" font-size="15" fill="#566b82" font-weight="400">Постановка задачи</text>
+<text x="396" y="349" font-size="14" fill="#114780" font-weight="400">ИКС-1    •    1-424</text>
+<rect x="281" y="381" width="676" height="112" rx="4" fill="#fff" stroke="none"/>
+<rect x="281" y="381" width="97" height="112" rx="4" fill="#057da9" stroke="none"/>
+<text x="302" y="426" font-size="17" fill="#fff" font-weight="700">16:00</text>
+<text x="302" y="460" font-size="16" fill="#fff" font-weight="400">17:35</text>
+<text x="396" y="411" font-size="16" fill="#17283c" font-weight="700">Вайб-кодинг и AI-инструменты разработки</text>
+<text x="396" y="440" font-size="15" fill="#566b82" font-weight="400">Прототип</text>
+<text x="396" y="470" font-size="14" fill="#114780" font-weight="400">ИКС-2    •    1-424</text>
+<rect x="281" y="507" width="676" height="41" rx="4" fill="#114780" stroke="none"/>
+<text x="298" y="534" font-size="16" fill="#fff" font-weight="700">Четверг      17.12.2026</text>
+<rect x="281" y="555" width="676" height="112" rx="4" fill="#fff" stroke="none"/>
+<rect x="281" y="555" width="97" height="112" rx="4" fill="#565aae" stroke="none"/>
+<text x="302" y="600" font-size="17" fill="#fff" font-weight="700">08:30</text>
+<text x="302" y="634" font-size="16" fill="#fff" font-weight="400">10:05</text>
+<text x="396" y="585" font-size="16" fill="#17283c" font-weight="700">Вайб-кодинг и AI-инструменты разработки</text>
+<text x="396" y="614" font-size="15" fill="#566b82" font-weight="400">Защита проекта</text>
+<text x="396" y="644" font-size="14" fill="#114780" font-weight="400">ИКС-1    •    2-201</text></g></svg></figure>
+<figure><h3>03 · Расписание · день</h3>
+<p><strong>FR-07</strong> · Временная шкала вторника с двумя занятиями. На пустую дату показывается переход к ближайшему занятию.</p>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="720" viewBox="0 0 1200 720"><title>Расписание · день</title><g font-family="DejaVu Sans, sans-serif">
+<rect x="0" y="0" width="1200" height="720" rx="0" fill="#f4f6fa" stroke="none"/>
+<rect x="0" y="0" width="1200" height="54" rx="0" fill="#114780" stroke="none"/>
+<text x="18" y="35" font-size="22" fill="#fff" font-weight="400">☰</text>
+<text x="71" y="34" font-size="17" fill="#fff" font-weight="700">Личный кабинет</text>
+<text x="953" y="33" font-size="14" fill="#fff" font-weight="400">Школа Икс     •     И. Петров  ⌄</text>
+<rect x="0" y="54" width="55" height="666" rx="0" fill="#355da0" stroke="none"/>
+<text x="17" y="114" font-size="22" fill="#fff" font-weight="400">⌂</text>
+<rect x="0" y="143" width="55" height="48" rx="0" fill="#5379b5" stroke="none"/>
+<text x="17" y="175" font-size="22" fill="#fff" font-weight="400">▦</text>
+<text x="17" y="236" font-size="22" fill="#fff" font-weight="400">◈</text>
+<text x="17" y="297" font-size="22" fill="#fff" font-weight="400">▤</text>
+<text x="17" y="358" font-size="22" fill="#fff" font-weight="400">☑</text>
+<text x="17" y="419" font-size="22" fill="#fff" font-weight="400">☆</text>
+<text x="17" y="480" font-size="22" fill="#fff" font-weight="400">?</text>
+<rect x="55" y="688" width="1145" height="32" rx="0" fill="#114780" stroke="none"/>
+<text x="78" y="709" font-size="12" fill="#fff" font-weight="400">ДГТУ   /   Школа Икс</text>
+<text x="1010" y="709" font-size="12" fill="#fff" font-weight="400">Временный доступ</text>
+<text x="90" y="102" font-size="20" fill="#114780" font-weight="700">‹    Декабрь 2026    ›</text>
+<rect x="501" y="75" width="86" height="40" rx="5" fill="#114780" stroke="#114780"/>
+<text x="515" y="101" font-size="14" fill="#fff" font-weight="700">Моё</text>
+<rect x="594" y="75" width="98" height="40" rx="5" fill="#fff" stroke="#dce4ed"/>
+<text x="608" y="101" font-size="14" fill="#114780" font-weight="700">Общее</text>
+<rect x="750" y="75" width="99" height="40" rx="5" fill="#fff" stroke="#dce4ed"/>
+<text x="764" y="101" font-size="14" fill="#114780" font-weight="700">Список</text>
+<rect x="855" y="75" width="99" height="40" rx="5" fill="#114780" stroke="#114780"/>
+<text x="869" y="101" font-size="14" fill="#fff" font-weight="700">День</text>
+<rect x="960" y="75" width="99" height="40" rx="5" fill="#fff" stroke="#dce4ed"/>
+<text x="974" y="101" font-size="14" fill="#114780" font-weight="700">Неделя</text>
+<rect x="1065" y="75" width="99" height="40" rx="5" fill="#fff" stroke="#dce4ed"/>
+<text x="1079" y="101" font-size="14" fill="#114780" font-weight="700">Месяц</text>
+<rect x="83" y="145" width="1094" height="514" rx="4" fill="#fff" stroke="none"/>
+<rect x="128" y="145" width="1" height="514" rx="4" fill="#e1e7ef" stroke="none"/>
+<text x="140" y="174" font-size="15" fill="#114780" font-weight="700">Вторник, 15 декабря</text>
+<text x="86" y="201" font-size="12" fill="#566b82" font-weight="400">08:00</text>
+<rect x="128" y="196" width="1043" height="1" rx="4" fill="#e1e7ef" stroke="none"/>
+<text x="86" y="247" font-size="12" fill="#566b82" font-weight="400">09:00</text>
+<rect x="128" y="242" width="1043" height="1" rx="4" fill="#e1e7ef" stroke="none"/>
+<text x="86" y="293" font-size="12" fill="#566b82" font-weight="400">10:00</text>
+<rect x="128" y="288" width="1043" height="1" rx="4" fill="#e1e7ef" stroke="none"/>
+<text x="86" y="339" font-size="12" fill="#566b82" font-weight="400">11:00</text>
+<rect x="128" y="334" width="1043" height="1" rx="4" fill="#e1e7ef" stroke="none"/>
+<text x="86" y="385" font-size="12" fill="#566b82" font-weight="400">12:00</text>
+<rect x="128" y="380" width="1043" height="1" rx="4" fill="#e1e7ef" stroke="none"/>
+<text x="86" y="431" font-size="12" fill="#566b82" font-weight="400">13:00</text>
+<rect x="128" y="426" width="1043" height="1" rx="4" fill="#e1e7ef" stroke="none"/>
+<text x="86" y="477" font-size="12" fill="#566b82" font-weight="400">14:00</text>
+<rect x="128" y="472" width="1043" height="1" rx="4" fill="#e1e7ef" stroke="none"/>
+<text x="86" y="523" font-size="12" fill="#566b82" font-weight="400">15:00</text>
+<rect x="128" y="518" width="1043" height="1" rx="4" fill="#e1e7ef" stroke="none"/>
+<text x="86" y="569" font-size="12" fill="#566b82" font-weight="400">16:00</text>
+<rect x="128" y="564" width="1043" height="1" rx="4" fill="#e1e7ef" stroke="none"/>
+<text x="86" y="615" font-size="12" fill="#566b82" font-weight="400">17:00</text>
+<rect x="128" y="610" width="1043" height="1" rx="4" fill="#e1e7ef" stroke="none"/>
+<rect x="132" y="483.5" width="1035" height="73" rx="4" fill="#b4e8ff" stroke="none"/>
+<rect x="132" y="483.5" width="4" height="73" rx="4" fill="#078abe" stroke="none"/>
+<text x="142" y="502.5" font-size="13" fill="#114780" font-weight="700">14:15  ·  ИКС-1</text>
+<text x="142" y="523.5" font-size="14" fill="#17283c" font-weight="700">Вайб-кодинг и AI-инструменты разработки</text>
+<text x="142" y="543.5" font-size="13" fill="#17283c" font-weight="400">Ауд. 1-424</text>
+<rect x="132" y="564" width="1035" height="73" rx="4" fill="#b4e8ff" stroke="none"/>
+<rect x="132" y="564" width="4" height="73" rx="4" fill="#078abe" stroke="none"/>
+<text x="142" y="583" font-size="13" fill="#114780" font-weight="700">16:00  ·  ИКС-2</text>
+<text x="142" y="604" font-size="14" fill="#17283c" font-weight="700">Вайб-кодинг и AI-инструменты разработки</text>
+<text x="142" y="624" font-size="13" fill="#17283c" font-weight="400">Ауд. 1-424</text></g></svg></figure>
+<figure><h3>04 · Расписание · неделя</h3>
+<p><strong>FR-07</strong> · Неделя с 14 по 20 декабря. В режиме «Общее» добавляются фильтры группы и преподавателя.</p>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="720" viewBox="0 0 1200 720"><title>Расписание · неделя</title><g font-family="DejaVu Sans, sans-serif">
+<rect x="0" y="0" width="1200" height="720" rx="0" fill="#f4f6fa" stroke="none"/>
+<rect x="0" y="0" width="1200" height="54" rx="0" fill="#114780" stroke="none"/>
+<text x="18" y="35" font-size="22" fill="#fff" font-weight="400">☰</text>
+<text x="71" y="34" font-size="17" fill="#fff" font-weight="700">Личный кабинет</text>
+<text x="953" y="33" font-size="14" fill="#fff" font-weight="400">Школа Икс     •     И. Петров  ⌄</text>
+<rect x="0" y="54" width="55" height="666" rx="0" fill="#355da0" stroke="none"/>
+<text x="17" y="114" font-size="22" fill="#fff" font-weight="400">⌂</text>
+<rect x="0" y="143" width="55" height="48" rx="0" fill="#5379b5" stroke="none"/>
+<text x="17" y="175" font-size="22" fill="#fff" font-weight="400">▦</text>
+<text x="17" y="236" font-size="22" fill="#fff" font-weight="400">◈</text>
+<text x="17" y="297" font-size="22" fill="#fff" font-weight="400">▤</text>
+<text x="17" y="358" font-size="22" fill="#fff" font-weight="400">☑</text>
+<text x="17" y="419" font-size="22" fill="#fff" font-weight="400">☆</text>
+<text x="17" y="480" font-size="22" fill="#fff" font-weight="400">?</text>
+<rect x="55" y="688" width="1145" height="32" rx="0" fill="#114780" stroke="none"/>
+<text x="78" y="709" font-size="12" fill="#fff" font-weight="400">ДГТУ   /   Школа Икс</text>
+<text x="1010" y="709" font-size="12" fill="#fff" font-weight="400">Временный доступ</text>
+<text x="90" y="102" font-size="20" fill="#114780" font-weight="700">‹    Декабрь 2026    ›</text>
+<rect x="501" y="75" width="86" height="40" rx="5" fill="#114780" stroke="#114780"/>
+<text x="515" y="101" font-size="14" fill="#fff" font-weight="700">Моё</text>
+<rect x="594" y="75" width="98" height="40" rx="5" fill="#fff" stroke="#dce4ed"/>
+<text x="608" y="101" font-size="14" fill="#114780" font-weight="700">Общее</text>
+<rect x="750" y="75" width="99" height="40" rx="5" fill="#fff" stroke="#dce4ed"/>
+<text x="764" y="101" font-size="14" fill="#114780" font-weight="700">Список</text>
+<rect x="855" y="75" width="99" height="40" rx="5" fill="#fff" stroke="#dce4ed"/>
+<text x="869" y="101" font-size="14" fill="#114780" font-weight="700">День</text>
+<rect x="960" y="75" width="99" height="40" rx="5" fill="#114780" stroke="#114780"/>
+<text x="974" y="101" font-size="14" fill="#fff" font-weight="700">Неделя</text>
+<rect x="1065" y="75" width="99" height="40" rx="5" fill="#fff" stroke="#dce4ed"/>
+<text x="1079" y="101" font-size="14" fill="#114780" font-weight="700">Месяц</text>
+<rect x="83" y="145" width="1094" height="514" rx="4" fill="#fff" stroke="none"/>
+<rect x="128" y="145" width="1" height="514" rx="4" fill="#e1e7ef" stroke="none"/>
+<text x="140" y="174" font-size="15" fill="#114780" font-weight="700">Пн  14</text>
+<rect x="277" y="145" width="1" height="514" rx="4" fill="#e1e7ef" stroke="none"/>
+<text x="289" y="174" font-size="15" fill="#114780" font-weight="700">Вт  15</text>
+<rect x="426" y="145" width="1" height="514" rx="4" fill="#e1e7ef" stroke="none"/>
+<text x="438" y="174" font-size="15" fill="#114780" font-weight="700">Ср  16</text>
+<rect x="575" y="145" width="1" height="514" rx="4" fill="#e1e7ef" stroke="none"/>
+<text x="587" y="174" font-size="15" fill="#114780" font-weight="700">Чт  17</text>
+<rect x="724" y="145" width="1" height="514" rx="4" fill="#e1e7ef" stroke="none"/>
+<text x="736" y="174" font-size="15" fill="#114780" font-weight="700">Пт  18</text>
+<rect x="873" y="145" width="1" height="514" rx="4" fill="#e1e7ef" stroke="none"/>
+<text x="885" y="174" font-size="15" fill="#114780" font-weight="700">Сб  19</text>
+<rect x="1022" y="145" width="1" height="514" rx="4" fill="#e1e7ef" stroke="none"/>
+<text x="1034" y="174" font-size="15" fill="#114780" font-weight="700">Вс  20</text>
+<text x="86" y="201" font-size="12" fill="#566b82" font-weight="400">08:00</text>
+<rect x="128" y="196" width="1043" height="1" rx="4" fill="#e1e7ef" stroke="none"/>
+<text x="86" y="247" font-size="12" fill="#566b82" font-weight="400">09:00</text>
+<rect x="128" y="242" width="1043" height="1" rx="4" fill="#e1e7ef" stroke="none"/>
+<text x="86" y="293" font-size="12" fill="#566b82" font-weight="400">10:00</text>
+<rect x="128" y="288" width="1043" height="1" rx="4" fill="#e1e7ef" stroke="none"/>
+<text x="86" y="339" font-size="12" fill="#566b82" font-weight="400">11:00</text>
+<rect x="128" y="334" width="1043" height="1" rx="4" fill="#e1e7ef" stroke="none"/>
+<text x="86" y="385" font-size="12" fill="#566b82" font-weight="400">12:00</text>
+<rect x="128" y="380" width="1043" height="1" rx="4" fill="#e1e7ef" stroke="none"/>
+<text x="86" y="431" font-size="12" fill="#566b82" font-weight="400">13:00</text>
+<rect x="128" y="426" width="1043" height="1" rx="4" fill="#e1e7ef" stroke="none"/>
+<text x="86" y="477" font-size="12" fill="#566b82" font-weight="400">14:00</text>
+<rect x="128" y="472" width="1043" height="1" rx="4" fill="#e1e7ef" stroke="none"/>
+<text x="86" y="523" font-size="12" fill="#566b82" font-weight="400">15:00</text>
+<rect x="128" y="518" width="1043" height="1" rx="4" fill="#e1e7ef" stroke="none"/>
+<text x="86" y="569" font-size="12" fill="#566b82" font-weight="400">16:00</text>
+<rect x="128" y="564" width="1043" height="1" rx="4" fill="#e1e7ef" stroke="none"/>
+<text x="86" y="615" font-size="12" fill="#566b82" font-weight="400">17:00</text>
+<rect x="128" y="610" width="1043" height="1" rx="4" fill="#e1e7ef" stroke="none"/>
+<rect x="281" y="483.5" width="141" height="73" rx="4" fill="#b4e8ff" stroke="none"/>
+<rect x="281" y="483.5" width="4" height="73" rx="4" fill="#078abe" stroke="none"/>
+<text x="291" y="502.5" font-size="13" fill="#114780" font-weight="700">14:15  ·  ИКС-1</text>
+<text x="291" y="523.5" font-size="14" fill="#17283c" font-weight="700">Вайб-кодинг</text>
+<text x="291" y="543.5" font-size="13" fill="#17283c" font-weight="400">Ауд. 1-424</text>
+<rect x="281" y="564" width="141" height="73" rx="4" fill="#b4e8ff" stroke="none"/>
+<rect x="281" y="564" width="4" height="73" rx="4" fill="#078abe" stroke="none"/>
+<text x="291" y="583" font-size="13" fill="#114780" font-weight="700">16:00  ·  ИКС-2</text>
+<text x="291" y="604" font-size="14" fill="#17283c" font-weight="700">Вайб-кодинг</text>
+<text x="291" y="624" font-size="13" fill="#17283c" font-weight="400">Ауд. 1-424</text>
+<rect x="579" y="219" width="141" height="73" rx="4" fill="#d6dcff" stroke="none"/>
+<rect x="579" y="219" width="4" height="73" rx="4" fill="#555abd" stroke="none"/>
+<text x="589" y="238" font-size="13" fill="#114780" font-weight="700">08:30  ·  ИКС-1</text>
+<text x="589" y="259" font-size="14" fill="#17283c" font-weight="700">Вайб-кодинг</text>
+<text x="589" y="279" font-size="13" fill="#17283c" font-weight="400">Ауд. 2-201</text></g></svg></figure>
+<figure><h3>05 · Расписание · месяц</h3>
+<p><strong>FR-07</strong> · Дата открывает день, событие открывает карточку пары.</p>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="720" viewBox="0 0 1200 720"><title>Расписание · месяц</title><g font-family="DejaVu Sans, sans-serif">
+<rect x="0" y="0" width="1200" height="720" rx="0" fill="#f4f6fa" stroke="none"/>
+<rect x="0" y="0" width="1200" height="54" rx="0" fill="#114780" stroke="none"/>
+<text x="18" y="35" font-size="22" fill="#fff" font-weight="400">☰</text>
+<text x="71" y="34" font-size="17" fill="#fff" font-weight="700">Личный кабинет</text>
+<text x="953" y="33" font-size="14" fill="#fff" font-weight="400">Школа Икс     •     И. Петров  ⌄</text>
+<rect x="0" y="54" width="55" height="666" rx="0" fill="#355da0" stroke="none"/>
+<text x="17" y="114" font-size="22" fill="#fff" font-weight="400">⌂</text>
+<rect x="0" y="143" width="55" height="48" rx="0" fill="#5379b5" stroke="none"/>
+<text x="17" y="175" font-size="22" fill="#fff" font-weight="400">▦</text>
+<text x="17" y="236" font-size="22" fill="#fff" font-weight="400">◈</text>
+<text x="17" y="297" font-size="22" fill="#fff" font-weight="400">▤</text>
+<text x="17" y="358" font-size="22" fill="#fff" font-weight="400">☑</text>
+<text x="17" y="419" font-size="22" fill="#fff" font-weight="400">☆</text>
+<text x="17" y="480" font-size="22" fill="#fff" font-weight="400">?</text>
+<rect x="55" y="688" width="1145" height="32" rx="0" fill="#114780" stroke="none"/>
+<text x="78" y="709" font-size="12" fill="#fff" font-weight="400">ДГТУ   /   Школа Икс</text>
+<text x="1010" y="709" font-size="12" fill="#fff" font-weight="400">Временный доступ</text>
+<text x="90" y="102" font-size="20" fill="#114780" font-weight="700">‹    Декабрь 2026    ›</text>
+<rect x="501" y="75" width="86" height="40" rx="5" fill="#114780" stroke="#114780"/>
+<text x="515" y="101" font-size="14" fill="#fff" font-weight="700">Моё</text>
+<rect x="594" y="75" width="98" height="40" rx="5" fill="#fff" stroke="#dce4ed"/>
+<text x="608" y="101" font-size="14" fill="#114780" font-weight="700">Общее</text>
+<rect x="750" y="75" width="99" height="40" rx="5" fill="#fff" stroke="#dce4ed"/>
+<text x="764" y="101" font-size="14" fill="#114780" font-weight="700">Список</text>
+<rect x="855" y="75" width="99" height="40" rx="5" fill="#fff" stroke="#dce4ed"/>
+<text x="869" y="101" font-size="14" fill="#114780" font-weight="700">День</text>
+<rect x="960" y="75" width="99" height="40" rx="5" fill="#fff" stroke="#dce4ed"/>
+<text x="974" y="101" font-size="14" fill="#114780" font-weight="700">Неделя</text>
+<rect x="1065" y="75" width="99" height="40" rx="5" fill="#114780" stroke="#114780"/>
+<text x="1079" y="101" font-size="14" fill="#fff" font-weight="700">Месяц</text>
+<rect x="83" y="145" width="1094" height="514" rx="4" fill="#fff" stroke="none"/>
+<rect x="128" y="145" width="1" height="514" rx="4" fill="#e1e7ef" stroke="none"/>
+<text x="140" y="174" font-size="15" fill="#114780" font-weight="700">Пн</text>
+<rect x="277" y="145" width="1" height="514" rx="4" fill="#e1e7ef" stroke="none"/>
+<text x="289" y="174" font-size="15" fill="#114780" font-weight="700">Вт</text>
+<rect x="426" y="145" width="1" height="514" rx="4" fill="#e1e7ef" stroke="none"/>
+<text x="438" y="174" font-size="15" fill="#114780" font-weight="700">Ср</text>
+<rect x="575" y="145" width="1" height="514" rx="4" fill="#e1e7ef" stroke="none"/>
+<text x="587" y="174" font-size="15" fill="#114780" font-weight="700">Чт</text>
+<rect x="724" y="145" width="1" height="514" rx="4" fill="#e1e7ef" stroke="none"/>
+<text x="736" y="174" font-size="15" fill="#114780" font-weight="700">Пт</text>
+<rect x="873" y="145" width="1" height="514" rx="4" fill="#e1e7ef" stroke="none"/>
+<text x="885" y="174" font-size="15" fill="#114780" font-weight="700">Сб</text>
+<rect x="1022" y="145" width="1" height="514" rx="4" fill="#e1e7ef" stroke="none"/>
+<text x="1034" y="174" font-size="15" fill="#114780" font-weight="700">Вс</text>
+<rect x="277" y="186" width="149" height="92" rx="0" fill="#fff" stroke="#e1e7ef"/>
+<text x="285" y="207" font-size="14" fill="#114780" font-weight="700">1</text>
+<rect x="426" y="186" width="149" height="92" rx="0" fill="#fff" stroke="#e1e7ef"/>
+<text x="434" y="207" font-size="14" fill="#114780" font-weight="700">2</text>
+<rect x="575" y="186" width="149" height="92" rx="0" fill="#fff" stroke="#e1e7ef"/>
+<text x="583" y="207" font-size="14" fill="#114780" font-weight="700">3</text>
+<rect x="724" y="186" width="149" height="92" rx="0" fill="#fff" stroke="#e1e7ef"/>
+<text x="732" y="207" font-size="14" fill="#114780" font-weight="700">4</text>
+<rect x="873" y="186" width="149" height="92" rx="0" fill="#fff" stroke="#e1e7ef"/>
+<text x="881" y="207" font-size="14" fill="#114780" font-weight="700">5</text>
+<rect x="1022" y="186" width="149" height="92" rx="0" fill="#fff" stroke="#e1e7ef"/>
+<text x="1030" y="207" font-size="14" fill="#114780" font-weight="700">6</text>
+<rect x="128" y="279" width="149" height="92" rx="0" fill="#fff" stroke="#e1e7ef"/>
+<text x="136" y="300" font-size="14" fill="#114780" font-weight="700">7</text>
+<rect x="277" y="279" width="149" height="92" rx="0" fill="#fff" stroke="#e1e7ef"/>
+<text x="285" y="300" font-size="14" fill="#114780" font-weight="700">8</text>
+<rect x="426" y="279" width="149" height="92" rx="0" fill="#fff" stroke="#e1e7ef"/>
+<text x="434" y="300" font-size="14" fill="#114780" font-weight="700">9</text>
+<rect x="575" y="279" width="149" height="92" rx="0" fill="#fff" stroke="#e1e7ef"/>
+<text x="583" y="300" font-size="14" fill="#114780" font-weight="700">10</text>
+<rect x="724" y="279" width="149" height="92" rx="0" fill="#fff" stroke="#e1e7ef"/>
+<text x="732" y="300" font-size="14" fill="#114780" font-weight="700">11</text>
+<rect x="873" y="279" width="149" height="92" rx="0" fill="#fff" stroke="#e1e7ef"/>
+<text x="881" y="300" font-size="14" fill="#114780" font-weight="700">12</text>
+<rect x="1022" y="279" width="149" height="92" rx="0" fill="#fff" stroke="#e1e7ef"/>
+<text x="1030" y="300" font-size="14" fill="#114780" font-weight="700">13</text>
+<rect x="128" y="372" width="149" height="92" rx="0" fill="#fff" stroke="#e1e7ef"/>
+<text x="136" y="393" font-size="14" fill="#114780" font-weight="700">14</text>
+<rect x="277" y="372" width="149" height="92" rx="0" fill="#ebf4ff" stroke="#e1e7ef"/>
+<text x="285" y="393" font-size="14" fill="#114780" font-weight="700">15</text>
+<rect x="282" y="401" width="137" height="24" rx="4" fill="#bde9fc" stroke="none"/>
+<text x="287" y="418" font-size="13" fill="#17283c" font-weight="400">14:15 · ИКС-1</text>
+<rect x="282" y="428" width="137" height="24" rx="4" fill="#bde9fc" stroke="none"/>
+<text x="287" y="445" font-size="13" fill="#17283c" font-weight="400">16:00 · ИКС-2</text>
+<rect x="426" y="372" width="149" height="92" rx="0" fill="#fff" stroke="#e1e7ef"/>
+<text x="434" y="393" font-size="14" fill="#114780" font-weight="700">16</text>
+<rect x="575" y="372" width="149" height="92" rx="0" fill="#fff" stroke="#e1e7ef"/>
+<text x="583" y="393" font-size="14" fill="#114780" font-weight="700">17</text>
+<rect x="580" y="401" width="137" height="24" rx="4" fill="#d9dcff" stroke="none"/>
+<text x="585" y="418" font-size="13" fill="#17283c" font-weight="400">08:30 · ИКС-1</text>
+<rect x="724" y="372" width="149" height="92" rx="0" fill="#fff" stroke="#e1e7ef"/>
+<text x="732" y="393" font-size="14" fill="#114780" font-weight="700">18</text>
+<rect x="873" y="372" width="149" height="92" rx="0" fill="#fff" stroke="#e1e7ef"/>
+<text x="881" y="393" font-size="14" fill="#114780" font-weight="700">19</text>
+<rect x="1022" y="372" width="149" height="92" rx="0" fill="#fff" stroke="#e1e7ef"/>
+<text x="1030" y="393" font-size="14" fill="#114780" font-weight="700">20</text>
+<rect x="128" y="465" width="149" height="92" rx="0" fill="#fff" stroke="#e1e7ef"/>
+<text x="136" y="486" font-size="14" fill="#114780" font-weight="700">21</text>
+<rect x="277" y="465" width="149" height="92" rx="0" fill="#fff" stroke="#e1e7ef"/>
+<text x="285" y="486" font-size="14" fill="#114780" font-weight="700">22</text>
+<rect x="426" y="465" width="149" height="92" rx="0" fill="#fff" stroke="#e1e7ef"/>
+<text x="434" y="486" font-size="14" fill="#114780" font-weight="700">23</text>
+<rect x="575" y="465" width="149" height="92" rx="0" fill="#fff" stroke="#e1e7ef"/>
+<text x="583" y="486" font-size="14" fill="#114780" font-weight="700">24</text>
+<rect x="724" y="465" width="149" height="92" rx="0" fill="#fff" stroke="#e1e7ef"/>
+<text x="732" y="486" font-size="14" fill="#114780" font-weight="700">25</text>
+<rect x="873" y="465" width="149" height="92" rx="0" fill="#fff" stroke="#e1e7ef"/>
+<text x="881" y="486" font-size="14" fill="#114780" font-weight="700">26</text>
+<rect x="1022" y="465" width="149" height="92" rx="0" fill="#fff" stroke="#e1e7ef"/>
+<text x="1030" y="486" font-size="14" fill="#114780" font-weight="700">27</text>
+<rect x="128" y="558" width="149" height="92" rx="0" fill="#fff" stroke="#e1e7ef"/>
+<text x="136" y="579" font-size="14" fill="#114780" font-weight="700">28</text>
+<rect x="277" y="558" width="149" height="92" rx="0" fill="#fff" stroke="#e1e7ef"/>
+<text x="285" y="579" font-size="14" fill="#114780" font-weight="700">29</text>
+<rect x="426" y="558" width="149" height="92" rx="0" fill="#fff" stroke="#e1e7ef"/>
+<text x="434" y="579" font-size="14" fill="#114780" font-weight="700">30</text>
+<rect x="575" y="558" width="149" height="92" rx="0" fill="#fff" stroke="#e1e7ef"/>
+<text x="583" y="579" font-size="14" fill="#114780" font-weight="700">31</text></g></svg></figure>
+<figure><h3>06 · Карточка занятия</h3>
+<p><strong>FR-06</strong> · Ссылка на дисциплину ведёт в модуль. Для чужой пары действия журнала и переноса скрыты.</p>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="720" viewBox="0 0 1200 720"><title>Карточка занятия</title><g font-family="DejaVu Sans, sans-serif">
+<rect x="0" y="0" width="1200" height="720" rx="0" fill="#f4f6fa" stroke="none"/>
+<rect x="0" y="0" width="1200" height="54" rx="0" fill="#114780" stroke="none"/>
+<text x="18" y="35" font-size="22" fill="#fff" font-weight="400">☰</text>
+<text x="71" y="34" font-size="17" fill="#fff" font-weight="700">Личный кабинет</text>
+<text x="953" y="33" font-size="14" fill="#fff" font-weight="400">Школа Икс     •     И. Петров  ⌄</text>
+<rect x="0" y="54" width="55" height="666" rx="0" fill="#355da0" stroke="none"/>
+<text x="17" y="114" font-size="22" fill="#fff" font-weight="400">⌂</text>
+<rect x="0" y="143" width="55" height="48" rx="0" fill="#5379b5" stroke="none"/>
+<text x="17" y="175" font-size="22" fill="#fff" font-weight="400">▦</text>
+<text x="17" y="236" font-size="22" fill="#fff" font-weight="400">◈</text>
+<text x="17" y="297" font-size="22" fill="#fff" font-weight="400">▤</text>
+<text x="17" y="358" font-size="22" fill="#fff" font-weight="400">☑</text>
+<text x="17" y="419" font-size="22" fill="#fff" font-weight="400">☆</text>
+<text x="17" y="480" font-size="22" fill="#fff" font-weight="400">?</text>
+<rect x="55" y="688" width="1145" height="32" rx="0" fill="#114780" stroke="none"/>
+<text x="78" y="709" font-size="12" fill="#fff" font-weight="400">ДГТУ   /   Школа Икс</text>
+<text x="1010" y="709" font-size="12" fill="#fff" font-weight="400">Временный доступ</text>
+<text x="90" y="102" font-size="20" fill="#114780" font-weight="700">‹    Декабрь 2026    ›</text>
+<rect x="501" y="75" width="86" height="40" rx="5" fill="#114780" stroke="#114780"/>
+<text x="515" y="101" font-size="14" fill="#fff" font-weight="700">Моё</text>
+<rect x="594" y="75" width="98" height="40" rx="5" fill="#fff" stroke="#dce4ed"/>
+<text x="608" y="101" font-size="14" fill="#114780" font-weight="700">Общее</text>
+<rect x="750" y="75" width="99" height="40" rx="5" fill="#fff" stroke="#dce4ed"/>
+<text x="764" y="101" font-size="14" fill="#114780" font-weight="700">Список</text>
+<rect x="855" y="75" width="99" height="40" rx="5" fill="#fff" stroke="#dce4ed"/>
+<text x="869" y="101" font-size="14" fill="#114780" font-weight="700">День</text>
+<rect x="960" y="75" width="99" height="40" rx="5" fill="#114780" stroke="#114780"/>
+<text x="974" y="101" font-size="14" fill="#fff" font-weight="700">Неделя</text>
+<rect x="1065" y="75" width="99" height="40" rx="5" fill="#fff" stroke="#dce4ed"/>
+<text x="1079" y="101" font-size="14" fill="#114780" font-weight="700">Месяц</text>
+<rect x="83" y="145" width="1094" height="514" rx="4" fill="#fff" stroke="none"/>
+<rect x="128" y="145" width="1" height="514" rx="4" fill="#e1e7ef" stroke="none"/>
+<text x="140" y="174" font-size="15" fill="#114780" font-weight="700">Пн  14</text>
+<rect x="277" y="145" width="1" height="514" rx="4" fill="#e1e7ef" stroke="none"/>
+<text x="289" y="174" font-size="15" fill="#114780" font-weight="700">Вт  15</text>
+<rect x="426" y="145" width="1" height="514" rx="4" fill="#e1e7ef" stroke="none"/>
+<text x="438" y="174" font-size="15" fill="#114780" font-weight="700">Ср  16</text>
+<rect x="575" y="145" width="1" height="514" rx="4" fill="#e1e7ef" stroke="none"/>
+<text x="587" y="174" font-size="15" fill="#114780" font-weight="700">Чт  17</text>
+<rect x="724" y="145" width="1" height="514" rx="4" fill="#e1e7ef" stroke="none"/>
+<text x="736" y="174" font-size="15" fill="#114780" font-weight="700">Пт  18</text>
+<rect x="873" y="145" width="1" height="514" rx="4" fill="#e1e7ef" stroke="none"/>
+<text x="885" y="174" font-size="15" fill="#114780" font-weight="700">Сб  19</text>
+<rect x="1022" y="145" width="1" height="514" rx="4" fill="#e1e7ef" stroke="none"/>
+<text x="1034" y="174" font-size="15" fill="#114780" font-weight="700">Вс  20</text>
+<text x="86" y="201" font-size="12" fill="#566b82" font-weight="400">08:00</text>
+<rect x="128" y="196" width="1043" height="1" rx="4" fill="#e1e7ef" stroke="none"/>
+<text x="86" y="247" font-size="12" fill="#566b82" font-weight="400">09:00</text>
+<rect x="128" y="242" width="1043" height="1" rx="4" fill="#e1e7ef" stroke="none"/>
+<text x="86" y="293" font-size="12" fill="#566b82" font-weight="400">10:00</text>
+<rect x="128" y="288" width="1043" height="1" rx="4" fill="#e1e7ef" stroke="none"/>
+<text x="86" y="339" font-size="12" fill="#566b82" font-weight="400">11:00</text>
+<rect x="128" y="334" width="1043" height="1" rx="4" fill="#e1e7ef" stroke="none"/>
+<text x="86" y="385" font-size="12" fill="#566b82" font-weight="400">12:00</text>
+<rect x="128" y="380" width="1043" height="1" rx="4" fill="#e1e7ef" stroke="none"/>
+<text x="86" y="431" font-size="12" fill="#566b82" font-weight="400">13:00</text>
+<rect x="128" y="426" width="1043" height="1" rx="4" fill="#e1e7ef" stroke="none"/>
+<text x="86" y="477" font-size="12" fill="#566b82" font-weight="400">14:00</text>
+<rect x="128" y="472" width="1043" height="1" rx="4" fill="#e1e7ef" stroke="none"/>
+<text x="86" y="523" font-size="12" fill="#566b82" font-weight="400">15:00</text>
+<rect x="128" y="518" width="1043" height="1" rx="4" fill="#e1e7ef" stroke="none"/>
+<text x="86" y="569" font-size="12" fill="#566b82" font-weight="400">16:00</text>
+<rect x="128" y="564" width="1043" height="1" rx="4" fill="#e1e7ef" stroke="none"/>
+<text x="86" y="615" font-size="12" fill="#566b82" font-weight="400">17:00</text>
+<rect x="128" y="610" width="1043" height="1" rx="4" fill="#e1e7ef" stroke="none"/>
+<rect x="281" y="483.5" width="141" height="73" rx="4" fill="#b4e8ff" stroke="none"/>
+<rect x="281" y="483.5" width="4" height="73" rx="4" fill="#078abe" stroke="none"/>
+<text x="291" y="502.5" font-size="13" fill="#114780" font-weight="700">14:15  ·  ИКС-1</text>
+<text x="291" y="523.5" font-size="14" fill="#17283c" font-weight="700">Вайб-кодинг</text>
+<text x="291" y="543.5" font-size="13" fill="#17283c" font-weight="400">Ауд. 1-424</text>
+<rect x="281" y="564" width="141" height="73" rx="4" fill="#b4e8ff" stroke="none"/>
+<rect x="281" y="564" width="4" height="73" rx="4" fill="#078abe" stroke="none"/>
+<text x="291" y="583" font-size="13" fill="#114780" font-weight="700">16:00  ·  ИКС-2</text>
+<text x="291" y="604" font-size="14" fill="#17283c" font-weight="700">Вайб-кодинг</text>
+<text x="291" y="624" font-size="13" fill="#17283c" font-weight="400">Ауд. 1-424</text>
+<rect x="579" y="219" width="141" height="73" rx="4" fill="#d6dcff" stroke="none"/>
+<rect x="579" y="219" width="4" height="73" rx="4" fill="#555abd" stroke="none"/>
+<text x="589" y="238" font-size="13" fill="#114780" font-weight="700">08:30  ·  ИКС-1</text>
+<text x="589" y="259" font-size="14" fill="#17283c" font-weight="700">Вайб-кодинг</text>
+<text x="589" y="279" font-size="13" fill="#17283c" font-weight="400">Ауд. 2-201</text>
+<rect x="310" y="150" width="525" height="340" rx="6" fill="#fff" stroke="#b5c7da"/>
+<text x="339" y="194" font-size="22" fill="#17283c" font-weight="700">Постановка задачи</text>
+<text x="786" y="190" font-size="22" fill="#566b82" font-weight="400">×</text>
+<text x="339" y="239" font-size="16" fill="#566b82" font-weight="400">Вторник, 15 декабря    •    14:15–15:50</text>
+<text x="339" y="278" font-size="16" fill="#566b82" font-weight="400">Аудитория 1-424    /    ИКС-1</text>
+<text x="339" y="317" font-size="16" fill="#566b82" font-weight="400">Практика    •    И. Петров</text>
+<text x="339" y="356" font-size="16" fill="#114780" font-weight="400">Вайб-кодинг и AI-инструменты разработки  ›</text>
+<rect x="339" y="410" width="186" height="40" rx="5" fill="#114780" stroke="#114780"/>
+<text x="353" y="436" font-size="14" fill="#fff" font-weight="700">Посещаемость</text>
+<rect x="539" y="410" width="246" height="40" rx="5" fill="#fff" stroke="#dce4ed"/>
+<text x="553" y="436" font-size="14" fill="#114780" font-weight="700">Запросить перенос</text></g></svg></figure>
+<figure><h3>07 · Страница модуля</h3>
+<p><strong>FR-06</strong> · Преподаватель раскрывает нужный раздел внутри модуля.</p>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="720" viewBox="0 0 1200 720"><title>Страница модуля</title><g font-family="DejaVu Sans, sans-serif">
+<rect x="0" y="0" width="1200" height="720" rx="0" fill="#f4f6fa" stroke="none"/>
+<rect x="0" y="0" width="1200" height="54" rx="0" fill="#114780" stroke="none"/>
+<text x="18" y="35" font-size="22" fill="#fff" font-weight="400">☰</text>
+<text x="71" y="34" font-size="17" fill="#fff" font-weight="700">Личный кабинет</text>
+<text x="953" y="33" font-size="14" fill="#fff" font-weight="400">Школа Икс     •     И. Петров  ⌄</text>
+<rect x="0" y="54" width="55" height="666" rx="0" fill="#355da0" stroke="none"/>
+<text x="17" y="114" font-size="22" fill="#fff" font-weight="400">⌂</text>
+<text x="17" y="175" font-size="22" fill="#fff" font-weight="400">▦</text>
+<rect x="0" y="204" width="55" height="48" rx="0" fill="#5379b5" stroke="none"/>
+<text x="17" y="236" font-size="22" fill="#fff" font-weight="400">◈</text>
+<text x="17" y="297" font-size="22" fill="#fff" font-weight="400">▤</text>
+<text x="17" y="358" font-size="22" fill="#fff" font-weight="400">☑</text>
+<text x="17" y="419" font-size="22" fill="#fff" font-weight="400">☆</text>
+<text x="17" y="480" font-size="22" fill="#fff" font-weight="400">?</text>
+<rect x="55" y="688" width="1145" height="32" rx="0" fill="#114780" stroke="none"/>
+<text x="78" y="709" font-size="12" fill="#fff" font-weight="400">ДГТУ   /   Школа Икс</text>
+<text x="1010" y="709" font-size="12" fill="#fff" font-weight="400">Временный доступ</text>
+<text x="99" y="92" font-size="14" fill="#1268b9" font-weight="400">Школа Икс    /    Расписание    /    15 декабря</text>
+<text x="98" y="139" font-size="26" fill="#17283c" font-weight="700">Вайб-кодинг и AI-инструменты разработки</text>
+<text x="99" y="180" font-size="15" fill="#566b82" font-weight="400">И. Петров    •    ИКС-1, ИКС-2    •    Осень 2026</text>
+<text x="99" y="226" font-size="17" fill="#17283c" font-weight="700">Аннотация</text>
+<text x="99" y="254" font-size="16" fill="#17283c" font-weight="400">За три занятия студенты пройдут путь от постановки задачи до защиты прототипа.</text>
+<rect x="97" y="291" width="1058" height="56" rx="4" fill="#fff" stroke="none"/>
+<text x="116" y="325" font-size="16" fill="#17283c" font-weight="700">Основная информация    ⌄</text>
+<text x="912" y="325" font-size="14" fill="#114780" font-weight="400">2 группы</text>
+<rect x="97" y="353" width="1058" height="56" rx="4" fill="#fff" stroke="none"/>
+<text x="116" y="387" font-size="16" fill="#17283c" font-weight="700">Тематический план    ⌄</text>
+<text x="912" y="387" font-size="14" fill="#114780" font-weight="400">3 занятия</text>
+<rect x="97" y="415" width="1058" height="56" rx="4" fill="#fff" stroke="none"/>
+<text x="116" y="449" font-size="16" fill="#17283c" font-weight="700">Контрольные мероприятия    ⌄</text>
+<text x="912" y="449" font-size="14" fill="#114780" font-weight="400">1 мероприятие</text>
+<rect x="97" y="477" width="1058" height="56" rx="4" fill="#fff" stroke="none"/>
+<text x="116" y="511" font-size="16" fill="#17283c" font-weight="700">Образовательные результаты    ⌄</text>
+<text x="912" y="511" font-size="14" fill="#114780" font-weight="400">2 результата</text>
+<rect x="97" y="539" width="1058" height="56" rx="4" fill="#fff" stroke="none"/>
+<text x="116" y="573" font-size="16" fill="#17283c" font-weight="700">Документы и силлабус    ⌄</text>
+<text x="912" y="573" font-size="14" fill="#114780" font-weight="400">1 документ</text>
+<rect x="97" y="601" width="1058" height="56" rx="4" fill="#fff" stroke="none"/>
+<text x="116" y="635" font-size="16" fill="#17283c" font-weight="700">Журнал посещаемости    ⌄</text>
+<text x="912" y="635" font-size="14" fill="#114780" font-weight="400">Открыть</text></g></svg></figure>
+<figure><h3>08 · Тематический план</h3>
+<p><strong>FR-02</strong>, FR-12 · Исправленный черновик передаётся как следующая версия.</p>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="720" viewBox="0 0 1200 720"><title>Тематический план</title><g font-family="DejaVu Sans, sans-serif">
+<rect x="0" y="0" width="1200" height="720" rx="0" fill="#f4f6fa" stroke="none"/>
+<rect x="0" y="0" width="1200" height="54" rx="0" fill="#114780" stroke="none"/>
+<text x="18" y="35" font-size="22" fill="#fff" font-weight="400">☰</text>
+<text x="71" y="34" font-size="17" fill="#fff" font-weight="700">Личный кабинет</text>
+<text x="953" y="33" font-size="14" fill="#fff" font-weight="400">Школа Икс     •     И. Петров  ⌄</text>
+<rect x="0" y="54" width="55" height="666" rx="0" fill="#355da0" stroke="none"/>
+<text x="17" y="114" font-size="22" fill="#fff" font-weight="400">⌂</text>
+<text x="17" y="175" font-size="22" fill="#fff" font-weight="400">▦</text>
+<rect x="0" y="204" width="55" height="48" rx="0" fill="#5379b5" stroke="none"/>
+<text x="17" y="236" font-size="22" fill="#fff" font-weight="400">◈</text>
+<text x="17" y="297" font-size="22" fill="#fff" font-weight="400">▤</text>
+<text x="17" y="358" font-size="22" fill="#fff" font-weight="400">☑</text>
+<text x="17" y="419" font-size="22" fill="#fff" font-weight="400">☆</text>
+<text x="17" y="480" font-size="22" fill="#fff" font-weight="400">?</text>
+<rect x="55" y="688" width="1145" height="32" rx="0" fill="#114780" stroke="none"/>
+<text x="78" y="709" font-size="12" fill="#fff" font-weight="400">ДГТУ   /   Школа Икс</text>
+<text x="1010" y="709" font-size="12" fill="#fff" font-weight="400">Временный доступ</text>
+<text x="99" y="92" font-size="14" fill="#1268b9" font-weight="400">Школа Икс    /    Вайб-кодинг и AI-инструменты разработки</text>
+<text x="98" y="139" font-size="26" fill="#17283c" font-weight="700">Тематический план</text>
+<rect x="86" y="176" width="1080" height="315" rx="4" fill="#fff" stroke="none"/>
+<text x="103" y="218" font-size="14" fill="#566b82" font-weight="700">№</text>
+<text x="151" y="218" font-size="14" fill="#566b82" font-weight="700">Дисциплина</text>
+<text x="319" y="218" font-size="14" fill="#566b82" font-weight="700">Тема</text>
+<text x="512" y="218" font-size="14" fill="#566b82" font-weight="700">Тип встречи</text>
+<text x="655" y="218" font-size="14" fill="#566b82" font-weight="700">Преподаватель</text>
+<text x="809" y="218" font-size="14" fill="#566b82" font-weight="700">Описание</text>
+<text x="1074" y="218" font-size="14" fill="#566b82" font-weight="700">Часы</text>
+<rect x="98" y="235" width="1050" height="1" rx="0" fill="#dce4ed" stroke="none"/>
+<text x="103" y="293" font-size="14" fill="#17283c" font-weight="400">1</text>
+<text x="151" y="293" font-size="14" fill="#17283c" font-weight="400">Вайб-кодинг</text>
+<text x="319" y="293" font-size="14" fill="#17283c" font-weight="400">Постановка задачи</text>
+<text x="512" y="293" font-size="14" fill="#17283c" font-weight="400">Практика</text>
+<text x="655" y="293" font-size="14" fill="#17283c" font-weight="400">И. Петров</text>
+<text x="809" y="293" font-size="14" fill="#17283c" font-weight="400">Разбор гипотезы</text>
+<text x="1074" y="293" font-size="14" fill="#17283c" font-weight="400">2</text>
+<rect x="98" y="310" width="1050" height="1" rx="0" fill="#dce4ed" stroke="none"/>
+<text x="103" y="368" font-size="14" fill="#17283c" font-weight="400">2</text>
+<text x="151" y="368" font-size="14" fill="#17283c" font-weight="400">Вайб-кодинг</text>
+<text x="319" y="368" font-size="14" fill="#17283c" font-weight="400">Прототип</text>
+<text x="512" y="368" font-size="14" fill="#17283c" font-weight="400">Практика</text>
+<text x="655" y="368" font-size="14" fill="#17283c" font-weight="400">И. Петров</text>
+<text x="809" y="368" font-size="14" fill="#17283c" font-weight="400">Сборка интерфейса</text>
+<text x="1074" y="368" font-size="14" fill="#17283c" font-weight="400">2</text>
+<rect x="98" y="385" width="1050" height="1" rx="0" fill="#dce4ed" stroke="none"/>
+<text x="103" y="443" font-size="14" fill="#17283c" font-weight="400">3</text>
+<text x="151" y="443" font-size="14" fill="#17283c" font-weight="400">Вайб-кодинг</text>
+<text x="319" y="443" font-size="14" fill="#17283c" font-weight="400">Защита проекта</text>
+<text x="512" y="443" font-size="14" fill="#17283c" font-weight="400">Практика</text>
+<text x="655" y="443" font-size="14" fill="#17283c" font-weight="400">И. Петров</text>
+<text x="809" y="443" font-size="14" fill="#17283c" font-weight="400">Показ результата</text>
+<text x="1074" y="443" font-size="14" fill="#17283c" font-weight="400">2</text>
+<rect x="98" y="460" width="1050" height="1" rx="0" fill="#dce4ed" stroke="none"/>
+<text x="101" y="534" font-size="15" fill="#566b82" font-weight="400">Черновик сохранён   •   У владельца версия 1</text>
+<rect x="100" y="574" width="185" height="40" rx="5" fill="#fff" stroke="#dce4ed"/>
+<text x="114" y="600" font-size="14" fill="#114780" font-weight="700">Изменить тему</text>
+<rect x="298" y="574" width="218" height="40" rx="5" fill="#114780" stroke="#114780"/>
+<text x="312" y="600" font-size="14" fill="#fff" font-weight="700">Передать версию 2</text></g></svg></figure>
+<figure><h3>09 · Посещаемость</h3>
+<p><strong>FR-04</strong>, FR-05 · Ведомость заполнена частично. Сохранение доступно, передача требует третьей отметки.</p>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="720" viewBox="0 0 1200 720"><title>Посещаемость</title><g font-family="DejaVu Sans, sans-serif">
+<rect x="0" y="0" width="1200" height="720" rx="0" fill="#f4f6fa" stroke="none"/>
+<rect x="0" y="0" width="1200" height="54" rx="0" fill="#114780" stroke="none"/>
+<text x="18" y="35" font-size="22" fill="#fff" font-weight="400">☰</text>
+<text x="71" y="34" font-size="17" fill="#fff" font-weight="700">Личный кабинет</text>
+<text x="953" y="33" font-size="14" fill="#fff" font-weight="400">Школа Икс     •     И. Петров  ⌄</text>
+<rect x="0" y="54" width="55" height="666" rx="0" fill="#355da0" stroke="none"/>
+<text x="17" y="114" font-size="22" fill="#fff" font-weight="400">⌂</text>
+<text x="17" y="175" font-size="22" fill="#fff" font-weight="400">▦</text>
+<text x="17" y="236" font-size="22" fill="#fff" font-weight="400">◈</text>
+<text x="17" y="297" font-size="22" fill="#fff" font-weight="400">▤</text>
+<rect x="0" y="326" width="55" height="48" rx="0" fill="#5379b5" stroke="none"/>
+<text x="17" y="358" font-size="22" fill="#fff" font-weight="400">☑</text>
+<text x="17" y="419" font-size="22" fill="#fff" font-weight="400">☆</text>
+<text x="17" y="480" font-size="22" fill="#fff" font-weight="400">?</text>
+<rect x="55" y="688" width="1145" height="32" rx="0" fill="#114780" stroke="none"/>
+<text x="78" y="709" font-size="12" fill="#fff" font-weight="400">ДГТУ   /   Школа Икс</text>
+<text x="1010" y="709" font-size="12" fill="#fff" font-weight="400">Временный доступ</text>
+<text x="99" y="92" font-size="14" fill="#1268b9" font-weight="400">Школа Икс    /    Вайб-кодинг и AI-инструменты разработки</text>
+<text x="98" y="139" font-size="26" fill="#17283c" font-weight="700">Посещаемость   /   ИКС-1</text>
+<text x="99" y="181" font-size="16" fill="#566b82" font-weight="400">15 декабря   •   14:15–15:50   •   1-424   •   Постановка задачи</text>
+<rect x="98" y="218" width="1050" height="86" rx="4" fill="#fff" stroke="none"/>
+<text x="122" y="268" font-size="17" fill="#17283c" font-weight="700">Анна Белова</text>
+<rect x="572" y="241" width="170" height="40" rx="5" fill="#114780" stroke="#114780"/>
+<text x="586" y="267" font-size="14" fill="#fff" font-weight="700">Присутствовал</text>
+<rect x="753" y="241" width="170" height="40" rx="5" fill="#fff" stroke="#dce4ed"/>
+<text x="767" y="267" font-size="14" fill="#114780" font-weight="700">Отсутствовал</text>
+<rect x="934" y="241" width="170" height="40" rx="5" fill="#fff" stroke="#dce4ed"/>
+<text x="948" y="267" font-size="14" fill="#114780" font-weight="700">Не отмечено</text>
+<rect x="98" y="313" width="1050" height="86" rx="4" fill="#fff" stroke="none"/>
+<text x="122" y="363" font-size="17" fill="#17283c" font-weight="700">Илья Орлов</text>
+<rect x="572" y="336" width="170" height="40" rx="5" fill="#fff" stroke="#dce4ed"/>
+<text x="586" y="362" font-size="14" fill="#114780" font-weight="700">Присутствовал</text>
+<rect x="753" y="336" width="170" height="40" rx="5" fill="#114780" stroke="#114780"/>
+<text x="767" y="362" font-size="14" fill="#fff" font-weight="700">Отсутствовал</text>
+<rect x="934" y="336" width="170" height="40" rx="5" fill="#fff" stroke="#dce4ed"/>
+<text x="948" y="362" font-size="14" fill="#114780" font-weight="700">Не отмечено</text>
+<rect x="98" y="408" width="1050" height="86" rx="4" fill="#fff" stroke="none"/>
+<text x="122" y="458" font-size="17" fill="#17283c" font-weight="700">Ева Соколова</text>
+<rect x="572" y="431" width="170" height="40" rx="5" fill="#fff" stroke="#dce4ed"/>
+<text x="586" y="457" font-size="14" fill="#114780" font-weight="700">Присутствовал</text>
+<rect x="753" y="431" width="170" height="40" rx="5" fill="#fff" stroke="#dce4ed"/>
+<text x="767" y="457" font-size="14" fill="#114780" font-weight="700">Отсутствовал</text>
+<rect x="934" y="431" width="170" height="40" rx="5" fill="#114780" stroke="#114780"/>
+<text x="948" y="457" font-size="14" fill="#fff" font-weight="700">Не отмечено</text>
+<text x="100" y="549" font-size="16" fill="#915211" font-weight="400">Отмечено 2 из 3. Укажите статус Евы Соколовой для передачи.</text>
+<rect x="100" y="587" width="228" height="40" rx="5" fill="#114780" stroke="#114780"/>
+<text x="114" y="613" font-size="14" fill="#fff" font-weight="700">Сохранить черновик</text>
+<rect x="341" y="587" width="231" height="40" rx="5" fill="#fff" stroke="#dce4ed"/>
+<text x="355" y="613" font-size="14" fill="#114780" font-weight="700">Передать ведомость</text></g></svg></figure>
+<figure><h3>10 · Запрос переноса</h3>
+<p><strong>FR-03</strong> · Заявка хранит предложение отдельно от официального времени.</p>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="720" viewBox="0 0 1200 720"><title>Запрос переноса</title><g font-family="DejaVu Sans, sans-serif">
+<rect x="0" y="0" width="1200" height="720" rx="0" fill="#f4f6fa" stroke="none"/>
+<rect x="0" y="0" width="1200" height="54" rx="0" fill="#114780" stroke="none"/>
+<text x="18" y="35" font-size="22" fill="#fff" font-weight="400">☰</text>
+<text x="71" y="34" font-size="17" fill="#fff" font-weight="700">Личный кабинет</text>
+<text x="953" y="33" font-size="14" fill="#fff" font-weight="400">Школа Икс     •     И. Петров  ⌄</text>
+<rect x="0" y="54" width="55" height="666" rx="0" fill="#355da0" stroke="none"/>
+<text x="17" y="114" font-size="22" fill="#fff" font-weight="400">⌂</text>
+<text x="17" y="175" font-size="22" fill="#fff" font-weight="400">▦</text>
+<rect x="0" y="204" width="55" height="48" rx="0" fill="#5379b5" stroke="none"/>
+<text x="17" y="236" font-size="22" fill="#fff" font-weight="400">◈</text>
+<text x="17" y="297" font-size="22" fill="#fff" font-weight="400">▤</text>
+<text x="17" y="358" font-size="22" fill="#fff" font-weight="400">☑</text>
+<text x="17" y="419" font-size="22" fill="#fff" font-weight="400">☆</text>
+<text x="17" y="480" font-size="22" fill="#fff" font-weight="400">?</text>
+<rect x="55" y="688" width="1145" height="32" rx="0" fill="#114780" stroke="none"/>
+<text x="78" y="709" font-size="12" fill="#fff" font-weight="400">ДГТУ   /   Школа Икс</text>
+<text x="1010" y="709" font-size="12" fill="#fff" font-weight="400">Временный доступ</text>
+<text x="99" y="92" font-size="14" fill="#1268b9" font-weight="400">Школа Икс    /    Вайб-кодинг и AI-инструменты разработки</text>
+<text x="98" y="139" font-size="26" fill="#17283c" font-weight="700">Запрос на перенос занятия</text>
+<text x="99" y="199" font-size="17" fill="#566b82" font-weight="400">Исходное занятие    •    15.12.2026    /    14:15–15:50    /    1-424    /    ИКС-1</text>
+<text x="100" y="274" font-size="13" fill="#566b82" font-weight="400">Предлагаемая дата</text>
+<rect x="100" y="284" width="270" height="43" rx="4" fill="#fff" stroke="#c5d2e0"/>
+<text x="113" y="311" font-size="15" fill="#17283c" font-weight="400">17.12.2026</text>
+<text x="390" y="274" font-size="13" fill="#566b82" font-weight="400">Начало</text>
+<rect x="390" y="284" width="155" height="43" rx="4" fill="#fff" stroke="#c5d2e0"/>
+<text x="403" y="311" font-size="15" fill="#17283c" font-weight="400">14:15</text>
+<text x="565" y="274" font-size="13" fill="#566b82" font-weight="400">Окончание</text>
+<rect x="565" y="284" width="155" height="43" rx="4" fill="#fff" stroke="#c5d2e0"/>
+<text x="578" y="311" font-size="15" fill="#17283c" font-weight="400">15:50</text>
+<text x="740" y="274" font-size="13" fill="#566b82" font-weight="400">Аудитория</text>
+<rect x="740" y="284" width="224" height="43" rx="4" fill="#fff" stroke="#c5d2e0"/>
+<text x="753" y="311" font-size="15" fill="#17283c" font-weight="400">1-424</text>
+<text x="100" y="374" font-size="13" fill="#566b82" font-weight="400">Причина переноса</text>
+<rect x="100" y="384" width="864" height="43" rx="4" fill="#fff" stroke="#c5d2e0"/>
+<text x="113" y="411" font-size="15" fill="#17283c" font-weight="400">Аудитория занята во вторник</text>
+<rect x="100" y="484" width="212" height="40" rx="5" fill="#114780" stroke="#114780"/>
+<text x="114" y="510" font-size="14" fill="#fff" font-weight="700">Отправить запрос</text>
+<rect x="330" y="484" width="130" height="40" rx="5" fill="#fff" stroke="#dce4ed"/>
+<text x="344" y="510" font-size="14" fill="#114780" font-weight="700">Отмена</text></g></svg></figure>
+<figure><h3>11 · Документы и силлабус</h3>
+<p><strong>FR-08</strong>, FR-09 · Силлабус и версии вложений сохраняются по модулю.</p>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="720" viewBox="0 0 1200 720"><title>Документы и силлабус</title><g font-family="DejaVu Sans, sans-serif">
+<rect x="0" y="0" width="1200" height="720" rx="0" fill="#f4f6fa" stroke="none"/>
+<rect x="0" y="0" width="1200" height="54" rx="0" fill="#114780" stroke="none"/>
+<text x="18" y="35" font-size="22" fill="#fff" font-weight="400">☰</text>
+<text x="71" y="34" font-size="17" fill="#fff" font-weight="700">Личный кабинет</text>
+<text x="953" y="33" font-size="14" fill="#fff" font-weight="400">Школа Икс     •     И. Петров  ⌄</text>
+<rect x="0" y="54" width="55" height="666" rx="0" fill="#355da0" stroke="none"/>
+<text x="17" y="114" font-size="22" fill="#fff" font-weight="400">⌂</text>
+<text x="17" y="175" font-size="22" fill="#fff" font-weight="400">▦</text>
+<rect x="0" y="204" width="55" height="48" rx="0" fill="#5379b5" stroke="none"/>
+<text x="17" y="236" font-size="22" fill="#fff" font-weight="400">◈</text>
+<text x="17" y="297" font-size="22" fill="#fff" font-weight="400">▤</text>
+<text x="17" y="358" font-size="22" fill="#fff" font-weight="400">☑</text>
+<text x="17" y="419" font-size="22" fill="#fff" font-weight="400">☆</text>
+<text x="17" y="480" font-size="22" fill="#fff" font-weight="400">?</text>
+<rect x="55" y="688" width="1145" height="32" rx="0" fill="#114780" stroke="none"/>
+<text x="78" y="709" font-size="12" fill="#fff" font-weight="400">ДГТУ   /   Школа Икс</text>
+<text x="1010" y="709" font-size="12" fill="#fff" font-weight="400">Временный доступ</text>
+<text x="99" y="92" font-size="14" fill="#1268b9" font-weight="400">Школа Икс    /    Вайб-кодинг и AI-инструменты разработки</text>
+<text x="98" y="139" font-size="26" fill="#17283c" font-weight="700">Документы и силлабус</text>
+<rect x="98" y="174" width="1030" height="68" rx="4" fill="#fff" stroke="none"/>
+<text x="119" y="215" font-size="16" fill="#17283c" font-weight="400">Задание.pdf     ·     320 КБ     ·     версия 1</text>
+<text x="778" y="215" font-size="15" fill="#114780" font-weight="400">Скачать      Заменить      Добавить</text>
+<text x="100" y="281" font-size="13" fill="#566b82" font-weight="400">Цели</text>
+<rect x="100" y="291" width="925" height="43" rx="4" fill="#fff" stroke="#c5d2e0"/>
+<text x="113" y="318" font-size="15" fill="#17283c" font-weight="400">Научиться проверять продуктовую гипотезу</text>
+<text x="100" y="359" font-size="13" fill="#566b82" font-weight="400">Образовательные результаты</text>
+<rect x="100" y="369" width="925" height="43" rx="4" fill="#fff" stroke="#c5d2e0"/>
+<text x="113" y="396" font-size="15" fill="#17283c" font-weight="400">Студент собирает прототип и проводит демонстрацию</text>
+<text x="100" y="437" font-size="13" fill="#566b82" font-weight="400">Порядок работы</text>
+<rect x="100" y="447" width="925" height="43" rx="4" fill="#fff" stroke="#c5d2e0"/>
+<text x="113" y="474" font-size="15" fill="#17283c" font-weight="400">Две практики и защита проекта</text>
+<text x="100" y="515" font-size="13" fill="#566b82" font-weight="400">Оценивание</text>
+<rect x="100" y="525" width="925" height="43" rx="4" fill="#fff" stroke="#c5d2e0"/>
+<text x="113" y="552" font-size="15" fill="#17283c" font-weight="400">Защита проекта — до 10 баллов</text>
+<rect x="100" y="600" width="222" height="40" rx="5" fill="#fff" stroke="#dce4ed"/>
+<text x="114" y="626" font-size="14" fill="#114780" font-weight="700">Сохранить черновик</text>
+<rect x="340" y="600" width="226" height="40" rx="5" fill="#114780" stroke="#114780"/>
+<text x="354" y="626" font-size="14" fill="#fff" font-weight="700">Передать силлабус</text></g></svg></figure>
+<figure><h3>12 · Контрольное мероприятие</h3>
+<p><strong>FR-10</strong> · При создании поля пусты. В примере редактируется уже заполненное КМ до выставления баллов.</p>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="720" viewBox="0 0 1200 720"><title>Контрольное мероприятие</title><g font-family="DejaVu Sans, sans-serif">
+<rect x="0" y="0" width="1200" height="720" rx="0" fill="#f4f6fa" stroke="none"/>
+<rect x="0" y="0" width="1200" height="54" rx="0" fill="#114780" stroke="none"/>
+<text x="18" y="35" font-size="22" fill="#fff" font-weight="400">☰</text>
+<text x="71" y="34" font-size="17" fill="#fff" font-weight="700">Личный кабинет</text>
+<text x="953" y="33" font-size="14" fill="#fff" font-weight="400">Школа Икс     •     И. Петров  ⌄</text>
+<rect x="0" y="54" width="55" height="666" rx="0" fill="#355da0" stroke="none"/>
+<text x="17" y="114" font-size="22" fill="#fff" font-weight="400">⌂</text>
+<text x="17" y="175" font-size="22" fill="#fff" font-weight="400">▦</text>
+<rect x="0" y="204" width="55" height="48" rx="0" fill="#5379b5" stroke="none"/>
+<text x="17" y="236" font-size="22" fill="#fff" font-weight="400">◈</text>
+<text x="17" y="297" font-size="22" fill="#fff" font-weight="400">▤</text>
+<text x="17" y="358" font-size="22" fill="#fff" font-weight="400">☑</text>
+<text x="17" y="419" font-size="22" fill="#fff" font-weight="400">☆</text>
+<text x="17" y="480" font-size="22" fill="#fff" font-weight="400">?</text>
+<rect x="55" y="688" width="1145" height="32" rx="0" fill="#114780" stroke="none"/>
+<text x="78" y="709" font-size="12" fill="#fff" font-weight="400">ДГТУ   /   Школа Икс</text>
+<text x="1010" y="709" font-size="12" fill="#fff" font-weight="400">Временный доступ</text>
+<text x="99" y="92" font-size="14" fill="#1268b9" font-weight="400">Школа Икс    /    Вайб-кодинг и AI-инструменты разработки</text>
+<text x="98" y="139" font-size="26" fill="#17283c" font-weight="700">Редактирование контрольного мероприятия</text>
+<text x="100" y="195" font-size="13" fill="#566b82" font-weight="400">Название</text>
+<rect x="100" y="205" width="555" height="43" rx="4" fill="#fff" stroke="#c5d2e0"/>
+<text x="113" y="232" font-size="15" fill="#17283c" font-weight="400">Защита проекта</text>
+<text x="678" y="195" font-size="13" fill="#566b82" font-weight="400">Группа</text>
+<rect x="678" y="205" width="305" height="43" rx="4" fill="#fff" stroke="#c5d2e0"/>
+<text x="691" y="232" font-size="15" fill="#17283c" font-weight="400">ИКС-1     ⌄</text>
+<text x="100" y="282" font-size="13" fill="#566b82" font-weight="400">Начало</text>
+<rect x="100" y="292" width="325" height="43" rx="4" fill="#fff" stroke="#c5d2e0"/>
+<text x="113" y="319" font-size="15" fill="#17283c" font-weight="400">15.12.2026   14:15</text>
+<text x="446" y="282" font-size="13" fill="#566b82" font-weight="400">Срок сдачи</text>
+<rect x="446" y="292" width="325" height="43" rx="4" fill="#fff" stroke="#c5d2e0"/>
+<text x="459" y="319" font-size="15" fill="#17283c" font-weight="400">17.12.2026   10:05</text>
+<text x="792" y="282" font-size="13" fill="#566b82" font-weight="400">Максимум</text>
+<rect x="792" y="292" width="191" height="43" rx="4" fill="#fff" stroke="#c5d2e0"/>
+<text x="805" y="319" font-size="15" fill="#17283c" font-weight="400">10</text>
+<text x="100" y="382" font-size="13" fill="#566b82" font-weight="400">Критерий 1</text>
+<rect x="100" y="392" width="669" height="43" rx="4" fill="#fff" stroke="#c5d2e0"/>
+<text x="113" y="419" font-size="15" fill="#17283c" font-weight="400">Работа прототипа</text>
+<text x="792" y="382" font-size="13" fill="#566b82" font-weight="400">Баллы</text>
+<rect x="792" y="392" width="191" height="43" rx="4" fill="#fff" stroke="#c5d2e0"/>
+<text x="805" y="419" font-size="15" fill="#17283c" font-weight="400">6</text>
+<text x="100" y="467" font-size="13" fill="#566b82" font-weight="400">Критерий 2</text>
+<rect x="100" y="477" width="669" height="43" rx="4" fill="#fff" stroke="#c5d2e0"/>
+<text x="113" y="504" font-size="15" fill="#17283c" font-weight="400">Обоснование решения</text>
+<text x="792" y="467" font-size="13" fill="#566b82" font-weight="400">Баллы</text>
+<rect x="792" y="477" width="191" height="43" rx="4" fill="#fff" stroke="#c5d2e0"/>
+<text x="805" y="504" font-size="15" fill="#17283c" font-weight="400">4</text>
+<text x="100" y="564" font-size="15" fill="#566b82" font-weight="400">Сумма по критериям    10 из 10</text>
+<rect x="100" y="594" width="220" height="40" rx="5" fill="#114780" stroke="#114780"/>
+<text x="114" y="620" font-size="14" fill="#fff" font-weight="700">Сохранить изменения</text>
+<rect x="338" y="594" width="183" height="40" rx="5" fill="#fff" stroke="#dce4ed"/>
+<text x="352" y="620" font-size="14" fill="#114780" font-weight="700">Добавить критерий</text></g></svg></figure>
+<figure><h3>13 · Баллы и исправление</h3>
+<p><strong>FR-11</strong> · Предпросмотр исправления до сохранения. История фиксирует причину.</p>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="720" viewBox="0 0 1200 720"><title>Баллы и исправление</title><g font-family="DejaVu Sans, sans-serif">
+<rect x="0" y="0" width="1200" height="720" rx="0" fill="#f4f6fa" stroke="none"/>
+<rect x="0" y="0" width="1200" height="54" rx="0" fill="#114780" stroke="none"/>
+<text x="18" y="35" font-size="22" fill="#fff" font-weight="400">☰</text>
+<text x="71" y="34" font-size="17" fill="#fff" font-weight="700">Личный кабинет</text>
+<text x="953" y="33" font-size="14" fill="#fff" font-weight="400">Школа Икс     •     И. Петров  ⌄</text>
+<rect x="0" y="54" width="55" height="666" rx="0" fill="#355da0" stroke="none"/>
+<text x="17" y="114" font-size="22" fill="#fff" font-weight="400">⌂</text>
+<text x="17" y="175" font-size="22" fill="#fff" font-weight="400">▦</text>
+<rect x="0" y="204" width="55" height="48" rx="0" fill="#5379b5" stroke="none"/>
+<text x="17" y="236" font-size="22" fill="#fff" font-weight="400">◈</text>
+<text x="17" y="297" font-size="22" fill="#fff" font-weight="400">▤</text>
+<text x="17" y="358" font-size="22" fill="#fff" font-weight="400">☑</text>
+<text x="17" y="419" font-size="22" fill="#fff" font-weight="400">☆</text>
+<text x="17" y="480" font-size="22" fill="#fff" font-weight="400">?</text>
+<rect x="55" y="688" width="1145" height="32" rx="0" fill="#114780" stroke="none"/>
+<text x="78" y="709" font-size="12" fill="#fff" font-weight="400">ДГТУ   /   Школа Икс</text>
+<text x="1010" y="709" font-size="12" fill="#fff" font-weight="400">Временный доступ</text>
+<text x="99" y="92" font-size="14" fill="#1268b9" font-weight="400">Школа Икс    /    Вайб-кодинг и AI-инструменты разработки</text>
+<text x="98" y="139" font-size="26" fill="#17283c" font-weight="700">Защита проекта   /   ИКС-1</text>
+<text x="100" y="201" font-size="14" fill="#566b82" font-weight="700">Студент</text>
+<text x="412" y="201" font-size="14" fill="#566b82" font-weight="700">Прототип · 6</text>
+<text x="648" y="201" font-size="14" fill="#566b82" font-weight="700">Обоснование · 4</text>
+<text x="946" y="201" font-size="14" fill="#566b82" font-weight="700">Итог · 10</text>
+<rect x="98" y="218" width="1050" height="1" rx="0" fill="#dce4ed" stroke="none"/>
+<text x="100" y="260" font-size="14" fill="#17283c" font-weight="400">Анна Белова</text>
+<text x="412" y="260" font-size="14" fill="#17283c" font-weight="400">5 → 6</text>
+<text x="648" y="260" font-size="14" fill="#17283c" font-weight="400">3</text>
+<text x="946" y="260" font-size="14" fill="#17283c" font-weight="400">8 → 9</text>
+<rect x="98" y="277" width="1050" height="1" rx="0" fill="#dce4ed" stroke="none"/>
+<text x="100" y="319" font-size="14" fill="#17283c" font-weight="400">Илья Орлов</text>
+<text x="412" y="319" font-size="14" fill="#17283c" font-weight="400">0</text>
+<text x="648" y="319" font-size="14" fill="#17283c" font-weight="400">0</text>
+<text x="946" y="319" font-size="14" fill="#17283c" font-weight="400">0</text>
+<rect x="98" y="336" width="1050" height="1" rx="0" fill="#dce4ed" stroke="none"/>
+<text x="100" y="378" font-size="14" fill="#17283c" font-weight="400">Ева Соколова</text>
+<text x="412" y="378" font-size="14" fill="#17283c" font-weight="400">—</text>
+<text x="648" y="378" font-size="14" fill="#17283c" font-weight="400">—</text>
+<text x="946" y="378" font-size="14" fill="#17283c" font-weight="400">Нет оценки</text>
+<rect x="98" y="395" width="1050" height="1" rx="0" fill="#dce4ed" stroke="none"/>
+<text x="100" y="456" font-size="13" fill="#566b82" font-weight="400">Причина исправления · Анна Белова</text>
+<rect x="100" y="466" width="870" height="43" rx="4" fill="#fff" stroke="#c5d2e0"/>
+<text x="113" y="493" font-size="15" fill="#17283c" font-weight="400">При повторной проверке подтверждена работа прототипа</text>
+<rect x="100" y="552" width="242" height="40" rx="5" fill="#114780" stroke="#114780"/>
+<text x="114" y="578" font-size="14" fill="#fff" font-weight="700">Сохранить исправление</text>
+<text x="372" y="578" font-size="15" fill="#566b82" font-weight="400">В историю попадут автор, дата и оба значения.</text></g></svg></figure>
+<figure><h3>14 · Сверка с Edu</h3>
+<p><strong>FR-13</strong> · Пример ответа имитатора. Для тайм-аута и конфликта предусмотрены разные действия.</p>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="720" viewBox="0 0 1200 720"><title>Сверка с Edu</title><g font-family="DejaVu Sans, sans-serif">
+<rect x="0" y="0" width="1200" height="720" rx="0" fill="#f4f6fa" stroke="none"/>
+<rect x="0" y="0" width="1200" height="54" rx="0" fill="#114780" stroke="none"/>
+<text x="18" y="35" font-size="22" fill="#fff" font-weight="400">☰</text>
+<text x="71" y="34" font-size="17" fill="#fff" font-weight="700">Личный кабинет</text>
+<text x="953" y="33" font-size="14" fill="#fff" font-weight="400">Школа Икс     •     И. Петров  ⌄</text>
+<rect x="0" y="54" width="55" height="666" rx="0" fill="#355da0" stroke="none"/>
+<text x="17" y="114" font-size="22" fill="#fff" font-weight="400">⌂</text>
+<text x="17" y="175" font-size="22" fill="#fff" font-weight="400">▦</text>
+<rect x="0" y="204" width="55" height="48" rx="0" fill="#5379b5" stroke="none"/>
+<text x="17" y="236" font-size="22" fill="#fff" font-weight="400">◈</text>
+<text x="17" y="297" font-size="22" fill="#fff" font-weight="400">▤</text>
+<text x="17" y="358" font-size="22" fill="#fff" font-weight="400">☑</text>
+<text x="17" y="419" font-size="22" fill="#fff" font-weight="400">☆</text>
+<text x="17" y="480" font-size="22" fill="#fff" font-weight="400">?</text>
+<rect x="55" y="688" width="1145" height="32" rx="0" fill="#114780" stroke="none"/>
+<text x="78" y="709" font-size="12" fill="#fff" font-weight="400">ДГТУ   /   Школа Икс</text>
+<text x="1010" y="709" font-size="12" fill="#fff" font-weight="400">Временный доступ</text>
+<text x="99" y="92" font-size="14" fill="#1268b9" font-weight="400">Школа Икс    /    Ответственный    /    Имитатор Edu</text>
+<text x="98" y="139" font-size="26" fill="#17283c" font-weight="700">Передача в Edu</text>
+<text x="100" y="185" font-size="16" fill="#114780" font-weight="400">И. Петров    •    Профиль сопоставлен    •    Требуют внимания 2 записи</text>
+<text x="100" y="249" font-size="14" fill="#566b82" font-weight="700">Запись</text>
+<text x="451" y="249" font-size="14" fill="#566b82" font-weight="700">Версия</text>
+<text x="628" y="249" font-size="14" fill="#566b82" font-weight="700">Результат имитации</text>
+<text x="943" y="249" font-size="14" fill="#566b82" font-weight="700">Действие</text>
+<rect x="98" y="266" width="1050" height="1" rx="0" fill="#dce4ed" stroke="none"/>
+<text x="100" y="317" font-size="14" fill="#17283c" font-weight="400">Тематический план</text>
+<text x="451" y="317" font-size="14" fill="#17283c" font-weight="400">2</text>
+<text x="628" y="317" font-size="14" fill="#17283c" font-weight="400">Подтверждено</text>
+<text x="943" y="317" font-size="14" fill="#17283c" font-weight="400">Открыть</text>
+<rect x="98" y="334" width="1050" height="1" rx="0" fill="#dce4ed" stroke="none"/>
+<text x="100" y="385" font-size="14" fill="#17283c" font-weight="400">Ведомость ИКС-1 · 15.12</text>
+<text x="451" y="385" font-size="14" fill="#17283c" font-weight="400">2</text>
+<text x="628" y="385" font-size="14" fill="#17283c" font-weight="400">Ответ не получен</text>
+<text x="943" y="385" font-size="14" fill="#17283c" font-weight="400">Проверить запись</text>
+<rect x="98" y="402" width="1050" height="1" rx="0" fill="#dce4ed" stroke="none"/>
+<text x="100" y="453" font-size="14" fill="#17283c" font-weight="400">Защита проекта · баллы</text>
+<text x="451" y="453" font-size="14" fill="#17283c" font-weight="400">1</text>
+<text x="628" y="453" font-size="14" fill="#17283c" font-weight="400">Конфликт версий</text>
+<text x="943" y="453" font-size="14" fill="#17283c" font-weight="400">Сравнить</text>
+<rect x="98" y="470" width="1050" height="1" rx="0" fill="#dce4ed" stroke="none"/>
+<rect x="100" y="535" width="243" height="40" rx="5" fill="#114780" stroke="#114780"/>
+<text x="114" y="561" font-size="14" fill="#fff" font-weight="700">Сверить соответствия</text>
+<rect x="362" y="535" width="243" height="40" rx="5" fill="#fff" stroke="#dce4ed"/>
+<text x="376" y="561" font-size="14" fill="#114780" font-weight="700">Открыть историю</text></g></svg></figure>
+<figure><h3>15 · Расписание на телефоне</h3>
+<p><strong>FR-07</strong> · Ширина 390 пикселей. Вид календаря выбирается из меню.</p>
+<svg xmlns="http://www.w3.org/2000/svg" width="390" height="810" viewBox="0 0 390 810"><title>Расписание на телефоне</title><g font-family="DejaVu Sans, sans-serif">
+<rect x="0" y="0" width="390" height="810" rx="0" fill="#f4f6fa" stroke="none"/>
+<rect x="0" y="0" width="390" height="54" rx="0" fill="#114780" stroke="none"/>
+<text x="18" y="35" font-size="22" fill="#fff" font-weight="400">☰</text>
+<text x="71" y="34" font-size="17" fill="#fff" font-weight="700">Личный кабинет</text>
+<text x="308" y="34" font-size="15" fill="#fff" font-weight="400">И. П.  ⌄</text>
+<text x="19" y="103" font-size="24" fill="#17283c" font-weight="700">Расписание</text>
+<rect x="18" y="128" width="87" height="40" rx="5" fill="#114780" stroke="#114780"/>
+<text x="32" y="154" font-size="14" fill="#fff" font-weight="700">Моё</text>
+<rect x="114" y="128" width="104" height="40" rx="5" fill="#fff" stroke="#dce4ed"/>
+<text x="128" y="154" font-size="14" fill="#114780" font-weight="700">Общее</text>
+<rect x="227" y="128" width="144" height="40" rx="5" fill="#fff" stroke="#dce4ed"/>
+<text x="241" y="154" font-size="14" fill="#114780" font-weight="700">Вид: список</text>
+<text x="20" y="215" font-size="18" fill="#114780" font-weight="700">‹    Вт, 15 декабря 2026    ›</text>
+<rect x="17" y="246" width="355" height="193" rx="4" fill="#fff" stroke="none"/>
+<rect x="17" y="246" width="6" height="193" rx="4" fill="#119acf" stroke="none"/>
+<text x="37" y="280" font-size="15" fill="#114780" font-weight="700">14:15–15:50    ·    ИКС-1</text>
+<text x="37" y="319" font-size="19" fill="#17283c" font-weight="700">Постановка задачи</text>
+<text x="37" y="352" font-size="15" fill="#566b82" font-weight="400">Практика   •   Аудитория 1-424</text>
+<text x="37" y="405" font-size="16" fill="#114780" font-weight="700">Открыть занятие  ›</text>
+<rect x="17" y="457" width="355" height="193" rx="4" fill="#fff" stroke="none"/>
+<rect x="17" y="457" width="6" height="193" rx="4" fill="#119acf" stroke="none"/>
+<text x="37" y="491" font-size="15" fill="#114780" font-weight="700">16:00–17:35    ·    ИКС-2</text>
+<text x="37" y="530" font-size="19" fill="#17283c" font-weight="700">Прототип</text>
+<text x="37" y="563" font-size="15" fill="#566b82" font-weight="400">Практика   •   Аудитория 1-424</text>
+<text x="37" y="616" font-size="16" fill="#114780" font-weight="700">Открыть занятие  ›</text></g></svg></figure>
+<figure><h3>16 · Посещаемость на телефоне</h3>
+<p><strong>FR-04</strong>, FR-05 · Каждая отметка выбирается в карточке студента.</p>
+<svg xmlns="http://www.w3.org/2000/svg" width="390" height="810" viewBox="0 0 390 810"><title>Посещаемость на телефоне</title><g font-family="DejaVu Sans, sans-serif">
+<rect x="0" y="0" width="390" height="810" rx="0" fill="#f4f6fa" stroke="none"/>
+<rect x="0" y="0" width="390" height="54" rx="0" fill="#114780" stroke="none"/>
+<text x="18" y="35" font-size="22" fill="#fff" font-weight="400">☰</text>
+<text x="71" y="34" font-size="17" fill="#fff" font-weight="700">Личный кабинет</text>
+<text x="308" y="34" font-size="15" fill="#fff" font-weight="400">И. П.  ⌄</text>
+<text x="18" y="102" font-size="24" fill="#17283c" font-weight="700">Посещаемость</text>
+<text x="18" y="141" font-size="16" fill="#566b82" font-weight="400">15 декабря   •   14:15   •   ИКС-1</text>
+<rect x="18" y="174" width="354" height="134" rx="4" fill="#fff" stroke="none"/>
+<text x="33" y="211" font-size="17" fill="#17283c" font-weight="700">Анна Белова</text>
+<rect x="33" y="240" width="320" height="40" rx="5" fill="#114780" stroke="#114780"/>
+<text x="47" y="266" font-size="14" fill="#fff" font-weight="700">Присутствовал     ⌄</text>
+<rect x="18" y="321" width="354" height="134" rx="4" fill="#fff" stroke="none"/>
+<text x="33" y="358" font-size="17" fill="#17283c" font-weight="700">Илья Орлов</text>
+<rect x="33" y="387" width="320" height="40" rx="5" fill="#114780" stroke="#114780"/>
+<text x="47" y="413" font-size="14" fill="#fff" font-weight="700">Отсутствовал     ⌄</text>
+<rect x="18" y="468" width="354" height="134" rx="4" fill="#fff" stroke="none"/>
+<text x="33" y="505" font-size="17" fill="#17283c" font-weight="700">Ева Соколова</text>
+<rect x="33" y="534" width="320" height="40" rx="5" fill="#fff" stroke="#dce4ed"/>
+<text x="47" y="560" font-size="14" fill="#114780" font-weight="700">Не отмечено     ⌄</text>
+<text x="19" y="654" font-size="15" fill="#566b82" font-weight="400">Отмечено 2 из 3</text>
+<rect x="18" y="683" width="354" height="40" rx="5" fill="#114780" stroke="#114780"/>
+<text x="32" y="709" font-size="14" fill="#fff" font-weight="700">Сохранить черновик</text>
+<rect x="18" y="739" width="354" height="40" rx="5" fill="#fff" stroke="#dce4ed"/>
+<text x="32" y="765" font-size="14" fill="#114780" font-weight="700">Передать ведомость</text></g></svg></figure>
+<figure><h3>17 · Решение по заявке</h3>
+<p><strong>FR-03</strong> · Ответственный сопоставляет исходное и предложенное время.</p>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="720" viewBox="0 0 1200 720"><title>Решение по заявке</title><g font-family="DejaVu Sans, sans-serif">
+<rect x="0" y="0" width="1200" height="720" rx="0" fill="#f4f6fa" stroke="none"/>
+<rect x="0" y="0" width="1200" height="54" rx="0" fill="#114780" stroke="none"/>
+<text x="18" y="35" font-size="22" fill="#fff" font-weight="400">☰</text>
+<text x="71" y="34" font-size="17" fill="#fff" font-weight="700">Личный кабинет</text>
+<text x="953" y="33" font-size="14" fill="#fff" font-weight="400">Школа Икс     •     И. Петров  ⌄</text>
+<rect x="0" y="54" width="55" height="666" rx="0" fill="#355da0" stroke="none"/>
+<text x="17" y="114" font-size="22" fill="#fff" font-weight="400">⌂</text>
+<text x="17" y="175" font-size="22" fill="#fff" font-weight="400">▦</text>
+<rect x="0" y="204" width="55" height="48" rx="0" fill="#5379b5" stroke="none"/>
+<text x="17" y="236" font-size="22" fill="#fff" font-weight="400">◈</text>
+<text x="17" y="297" font-size="22" fill="#fff" font-weight="400">▤</text>
+<text x="17" y="358" font-size="22" fill="#fff" font-weight="400">☑</text>
+<text x="17" y="419" font-size="22" fill="#fff" font-weight="400">☆</text>
+<text x="17" y="480" font-size="22" fill="#fff" font-weight="400">?</text>
+<rect x="55" y="688" width="1145" height="32" rx="0" fill="#114780" stroke="none"/>
+<text x="78" y="709" font-size="12" fill="#fff" font-weight="400">ДГТУ   /   Школа Икс</text>
+<text x="1010" y="709" font-size="12" fill="#fff" font-weight="400">Временный доступ</text>
+<text x="99" y="92" font-size="14" fill="#1268b9" font-weight="400">Школа Икс    /    Ответственный    /    Заявки</text>
+<text x="98" y="139" font-size="26" fill="#17283c" font-weight="700">Перенос занятия   /   На рассмотрении</text>
+<text x="101" y="212" font-size="14" fill="#566b82" font-weight="700">Вариант</text>
+<text x="410" y="212" font-size="14" fill="#566b82" font-weight="700">Дата</text>
+<text x="677" y="212" font-size="14" fill="#566b82" font-weight="700">Время</text>
+<text x="932" y="212" font-size="14" fill="#566b82" font-weight="700">Аудитория</text>
+<rect x="98" y="229" width="1050" height="1" rx="0" fill="#dce4ed" stroke="none"/>
+<text x="101" y="274" font-size="14" fill="#17283c" font-weight="400">Исходный</text>
+<text x="410" y="274" font-size="14" fill="#17283c" font-weight="400">15.12.2026</text>
+<text x="677" y="274" font-size="14" fill="#17283c" font-weight="400">14:15–15:50</text>
+<text x="932" y="274" font-size="14" fill="#17283c" font-weight="400">1-424</text>
+<rect x="98" y="291" width="1050" height="1" rx="0" fill="#dce4ed" stroke="none"/>
+<text x="101" y="336" font-size="14" fill="#17283c" font-weight="400">Предложенный</text>
+<text x="410" y="336" font-size="14" fill="#17283c" font-weight="400">17.12.2026</text>
+<text x="677" y="336" font-size="14" fill="#17283c" font-weight="400">14:15–15:50</text>
+<text x="932" y="336" font-size="14" fill="#17283c" font-weight="400">1-424</text>
+<rect x="98" y="353" width="1050" height="1" rx="0" fill="#dce4ed" stroke="none"/>
+<text x="101" y="404" font-size="16" fill="#17283c" font-weight="400">ИКС-1    •    Аудитория занята во вторник</text>
+<text x="101" y="464" font-size="13" fill="#566b82" font-weight="400">Комментарий</text>
+<rect x="101" y="474" width="911" height="43" rx="4" fill="#fff" stroke="#c5d2e0"/>
+<text x="114" y="501" font-size="15" fill="#17283c" font-weight="400">В четверг аудитория свободна. Ожидаем обновления расписания.</text>
+<rect x="101" y="566" width="161" height="40" rx="5" fill="#114780" stroke="#114780"/>
+<text x="115" y="592" font-size="14" fill="#fff" font-weight="700">Согласовать</text>
+<rect x="280" y="566" width="161" height="40" rx="5" fill="#fff" stroke="#dce4ed"/>
+<text x="294" y="592" font-size="14" fill="#114780" font-weight="700">Отклонить</text></g></svg></figure>
+<figure><h3>18 · Меню и памятка</h3>
+<p><strong>FR-01</strong>, FR-06 · Раскрытая навигация, ближайшая пара и памятка по операциям.</p>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="720" viewBox="0 0 1200 720"><title>Меню и памятка</title><g font-family="DejaVu Sans, sans-serif">
+<rect x="0" y="0" width="1200" height="720" rx="0" fill="#f4f6fa" stroke="none"/>
+<rect x="0" y="0" width="1200" height="54" rx="0" fill="#114780" stroke="none"/>
+<text x="18" y="35" font-size="22" fill="#fff" font-weight="400">☰</text>
+<text x="71" y="34" font-size="17" fill="#fff" font-weight="700">Личный кабинет</text>
+<text x="953" y="33" font-size="14" fill="#fff" font-weight="400">Школа Икс     •     И. Петров  ⌄</text>
+<rect x="0" y="54" width="55" height="666" rx="0" fill="#355da0" stroke="none"/>
+<text x="17" y="114" font-size="22" fill="#fff" font-weight="400">⌂</text>
+<text x="17" y="175" font-size="22" fill="#fff" font-weight="400">▦</text>
+<rect x="0" y="204" width="55" height="48" rx="0" fill="#5379b5" stroke="none"/>
+<text x="17" y="236" font-size="22" fill="#fff" font-weight="400">◈</text>
+<text x="17" y="297" font-size="22" fill="#fff" font-weight="400">▤</text>
+<text x="17" y="358" font-size="22" fill="#fff" font-weight="400">☑</text>
+<text x="17" y="419" font-size="22" fill="#fff" font-weight="400">☆</text>
+<text x="17" y="480" font-size="22" fill="#fff" font-weight="400">?</text>
+<rect x="55" y="688" width="1145" height="32" rx="0" fill="#114780" stroke="none"/>
+<text x="78" y="709" font-size="12" fill="#fff" font-weight="400">ДГТУ   /   Школа Икс</text>
+<text x="1010" y="709" font-size="12" fill="#fff" font-weight="400">Временный доступ</text>
+<rect x="55" y="54" width="244" height="634" rx="0" fill="#114780" stroke="none"/>
+<text x="73" y="115" font-size="17" fill="#fff" font-weight="700">Главная</text>
+<text x="73" y="176" font-size="17" fill="#fff" font-weight="400">Расписание</text>
+<text x="73" y="237" font-size="17" fill="#fff" font-weight="400">Мои модули</text>
+<text x="73" y="298" font-size="17" fill="#fff" font-weight="400">Документы</text>
+<text x="73" y="359" font-size="17" fill="#fff" font-weight="400">Журнал</text>
+<text x="73" y="420" font-size="17" fill="#fff" font-weight="400">Заявки</text>
+<text x="73" y="481" font-size="17" fill="#fff" font-weight="400">Помощь</text>
+<text x="343" y="123" font-size="26" fill="#17283c" font-weight="700">Добрый день, Иван!</text>
+<text x="343" y="169" font-size="16" fill="#566b82" font-weight="400">Ближайшая пара    /    15 декабря, 14:15    /    1-424    /    ИКС-1</text>
+<rect x="342" y="216" width="806" height="101" rx="4" fill="#fff" stroke="none"/>
+<text x="365" y="253" font-size="18" fill="#114780" font-weight="700">Подготовить план   ›</text>
+<text x="365" y="288" font-size="15" fill="#566b82" font-weight="400">Мои модули → Тематический план    •    Владелец модуля</text>
+<rect x="342" y="332" width="806" height="101" rx="4" fill="#fff" stroke="none"/>
+<text x="365" y="369" font-size="18" fill="#114780" font-weight="700">Запросить перенос   ›</text>
+<text x="365" y="404" font-size="15" fill="#566b82" font-weight="400">Расписание → Карточка пары    •    Согласующий расписание</text>
+<rect x="342" y="448" width="806" height="101" rx="4" fill="#fff" stroke="none"/>
+<text x="365" y="485" font-size="18" fill="#114780" font-weight="700">Отметить посещаемость   ›</text>
+<text x="365" y="520" font-size="15" fill="#566b82" font-weight="400">Журнал → Выбрать группу    •    Получатель ведомости</text>
+<text x="343" y="608" font-size="16" fill="#114780" font-weight="400">По вопросам временного доступа    /    Даниил</text></g></svg></figure>
+<h2 id="s2">Технические решения</h2>
+<p>Я выбрал адаптивный веб на React, FastAPI и PostgreSQL. Ниже я предлагаю внутреннее устройство пилота. Точные методы, поля и полномочия API Edu предстоит подтвердить с владельцем системы.</p>
+<h3>Компоненты и границы</h3>
+<p>React показывает данные, сохраняет выбранную дату в маршруте и предупреждает об уходе при несохранённых правках. На телефоне таблицы переходят в карточки, календарь недели допускает прокрутку внутри сетки. Основные действия доступны без наведения мыши.</p>
+<p>FastAPI проверяет сессию и назначение на каждый объект, валидирует данные и формирует снимки. Клиент передаёт идентификатор сущности и прочитанную ревизию. Автор и время определяются на сервере.</p>
+<p>PostgreSQL хранит черновики, снимки, журнал исправлений и очередь обмена. Предлагаю хранить вложения в закрытом файловом хранилище с проверкой доступа при каждой загрузке. В БД остаются ключ, тип, размер и контрольная сумма.</p>
+<p>Адаптер Edu изолирует обмен. Для демонстрации использую вымышленные данные и имитатор с режимами «успех», «тайм-аут», «конфликт», «частичный отказ». В интерфейсе явно виден демонстрационный режим.</p>
+<h3>Логическая модель</h3>
+<p>Учётная запись имеет срок, состояние и назначения с ролью и модулем. Связь модуля с группами множественная. Занятие хранит модуль, время, аудиторию, преподавателя и группы. Зачисление связывает студента и группу на интервале дат.</p>
+<p>Строка плана связана с занятием. Заявка на перенос хранит исходный снимок, предложение, причину, автора, решение, комментарий и время. Для занятия допускаю одну открытую заявку.</p>
+<p>Ведомость уникальна по паре и группе. Строка уникальна по ведомости и студенту. Состав фиксируется при создании. Смена группы студента не должна переписывать историю.</p>
+<p>Версия силлабуса ссылается на версии документов, плана и КМ. КМ связано с группами и критериями. Оценка уникальна по КМ и студенту, строки содержат баллы по критериям. Для расчёта предлагаю десятичные значения до сотых. История исправлений добавляется в одной транзакции с оценкой.</p>
+<p>Черновик содержит номер ревизии. Снимок уникален по объекту и номеру версии. Передача блокирует строку объекта, сопоставляет нормализованное содержимое с последним снимком и создаёт версию только при изменении. При устаревшей ревизии пользователь видит свежую версию и свой ввод для сверки.</p>
+<p>Связь локального объекта с Edu хранит тип, локальный и внешний ключи, последнюю подтверждённую ревизию. ФИО служит только для показа. Запись обмена уникальна по типу, объекту, версии и адресату.</p>
+<h3>Порядок обмена</h3>
+<p>1. Я планирую получать из Edu назначения, справочники, занятия и состав групп. Для пилота загружаю фиксированный набор. Пропавшее занятие с черновиком помечается для сверки.</p>
+<p>2. После привязки штатного профиля ответственный проверяет соответствия. Планы, материалы, КМ, ведомости и оценки передаются в пределах поддержанных операций. Сначала отправляется КМ, затем связанные баллы. Для неподдержанной операции остаётся явный статус «Требуется ручной перенос».</p>
+<p>3. Снимок и задание отправки фиксируются атомарно. Если получатель недоступен, задание остаётся в очереди. При неизвестном исходе сначала проверяется факт записи в Edu. Если проверить его нельзя, запись направляется на ручную сверку. При частичном успехе повторяются только неподтверждённые строки.</p>
+<p>4. При расхождении версий показываются оба значения и время изменения. Ответственный выбирает актуальную версию и фиксирует основание. Статус «Подтверждено Edu» требует ответа внешней системы. Ручное подтверждение обозначается отдельно.</p>
+<h3>Проверяемые ограничения пилота</h3>
+<p>При ширине 360, 390, 768 и 1440 пикселей поля и кнопки доступны, страница не прокручивается по горизонтали. Управление с клавиатуры, видимый фокус и текстовые статусы обязательны.</p>
+<p>Пароли хранятся в виде стойких хешей. Сессия отзывается при закрытии доступа. Файлы, баллы, пароли и содержимое ведомостей исключаются из технических логов. Доступ к истории ограничен назначением.</p>
+<p>Предлагаю проверять открытие расписания за две секунды и сохранение за одну секунду в 95 из 100 попыток на тестовом наборе при десяти одновременных пользователях. Внешний обмен измеряю отдельно.</p>
+<p>До подключения нужно согласовать способ привязки временного профиля, доступные операции Edu, правила округления, права после закрытия модуля, срок хранения и допустимые форматы вложений.</p>
+<h2 id="s3">Структура проекта</h2>
+<h3>Сейчас</h3>
+<p>README.md задаёт порядок чтения. В specs лежат требования, решения, экраны и проверки. В specs/screens находятся статические макеты. В sources сохранена исходная спецификация. START.md содержит задание на будущую итерацию.</p>
+<h3>При разработке</h3>
+<p>frontend/src — оболочка, навигация и общие элементы в shared. В features выделить доступ, расписание, модуль, посещаемость, документы, КМ, баллы и сверку.</p>
+<p>backend/app — в api разместить обработчики, в domain правила валидации и переходов, в storage работу с БД. В integrations/edu разместить интерфейс обмена и имитатор. Выделить обработчик очереди.</p>
+<p>backend/migrations — последовательные миграции схемы и ограничений уникальности.</p>
+<p>fixtures — вымышленные данные, общие для демонстрации и проверок. Время показа фиксируется на 15 декабря 2026 года.</p>
+<p>tests — проверки бизнес-правил, интеграционные проверки транзакций и сквозные сценарии с двумя профилями.</p>
+<h3>Порядок работ</h3>
+<p>Сначала я проверяю вход и переход от расписания к модулю. Затем добавляю план, запрос переноса и ведомость с передачей. После проверки версий перехожу к документам, силлабусу, КМ и оценкам. Перед подключением Edu проверяю сверку и отказоустойчивость на имитаторе. Каждую итерацию завершаю демонстрацией соответствующих сценариев приёмки.</p>
+<h2 id="s4">Сценарии приёмки</h2>
+<p>Я использую данные из product.md. Ниже приведены ожидаемые результаты для будущей проверки.</p>
+<p><strong>AC-01</strong> · FR-01, FR-06. Вхожу по данным Даниила, открываю памятку, сворачиваю и раскрываю меню. Вижу три пары, две группы, контакты и переходы. После отзыва доступа повторный запрос из открытой вкладки требует входа.</p>
+<p><strong>AC-02</strong> · FR-07. Выбираю 15 декабря. В списке и дне вижу L1 и L2, в неделе и месяце также L3. Из месяца открываю 17-е, затем L3 и модуль. Возврат сохраняет 17-е. В «Общем» фильтр ИКС-2 оставляет L2. На 16-е показывается пустой день.</p>
+<p><strong>AC-03</strong> · FR-02, FR-12. Оставляю тему L2 пустой, сохраняю и перезахожу. Черновик восстановлен, передача указывает L2. Заполняю тему и передаю v1. Меняю тему, получатель видит v1 до передачи. Двойной щелчок создаёт только v2. При сбое следующей передачи v2 остаётся доступна.</p>
+<p><strong>AC-04</strong> · FR-03. Отправляю L1 без изменения или причины, вижу подсказку. Предлагаю 17 декабря в 14:15 из-за занятости аудитории. Ответственный видит оба времени. После согласования вижу комментарий, L1 остаётся 15-го до импорта. На L2 проверяю отказ.</p>
+<p><strong>AC-05</strong> · FR-04, FR-05. У L1 три пустые строки. Ставлю две отметки и перезахожу. Передача указывает третью строку. Завершаю, передаю, исправляю отметку Ильи и передаю снова. У получателя v2, в L2 нет отметок L1. Староста не участвует.</p>
+<p><strong>AC-06</strong> · FR-08, FR-09. Загружаю PDF, заменяю повреждённым файлом. Предыдущий скачивается. Передаю заполненный силлабус с документом. После изменения плана вижу запрос сверки, получатель видит старую редакцию.</p>
+<p><strong>AC-07</strong> · FR-10. Создаю КМ «Защита проекта» с максимумом 10. Срок раньше старта и сумма 6 + 5 блокируют публикацию. Меняю срок, задаю 6 + 4 и публикую для ИКС-1. Меняю срок сдачи. В ИКС-2 КМ отсутствует.</p>
+<p><strong>AC-08</strong> · FR-11. Для Анны сохраняю 5 + 3, исправляю на 6 + 3 с причиной. В истории 8 → 9. Ввод 7 по первому критерию отклонён. У Ильи 0 отличается от пустой оценки Евы. Попытка изменить шкалу после оценивания блокируется.</p>
+<p><strong>AC-09</strong> · FR-12, FR-13. В имитаторе подтверждаю одну запись, второй задаю тайм-аут, третьей конфликт. Первая не дублируется. По второй сверяю факт записи, третью разрешаю вручную. Пока есть неподтверждённые записи, сводка показывает их количество и причины.</p>
+<p><strong>AC-10</strong> · FR-01, FR-07, FR-12. Проверяю ширины из tech.md. Под чужим профилем прямой запрос ведомости и файла отклонён. В двух вкладках меняю один черновик. Вторая запись требует сверки, первая сохранена.</p>
+<p>В пяти сравнительных прогонах я отдельно проверю исходную гипотезу v0. Цель — пять прогонов без подмены данных и минимум четыре самостоятельных прохождения плана, переноса и посещаемости. Итоги пока не измерены.</p>
+<h2 id="s5">Первое задание для Codex</h2>
+<p>Статус — подготовлено к будущему запуску. Начало разработки требует отдельной команды Никиты.</p>
+<p>Прочитай README.md и материалы specs. В первой итерации реализуй только вход, навигацию, расписание, карточку занятия и чтение модуля на вымышленных данных из product.md. Используй React, FastAPI и PostgreSQL. Ориентируйся на FR-01, FR-06 и FR-07, экраны 01–07 и 15. Контракт Edu пока отложен.</p>
+<p>Сначала перечисли затрагиваемые файлы и обозначь спорные решения. После реализации опиши запуск, подготовку демоданных и проверку двух ролей. Выполни AC-01 и AC-02, проверь доступ к чужим данным и адаптивность из AC-10. Приложи фактические результаты, снимки на 390 и 1440 пикселях и список оставшихся расхождений. Остановись после первой итерации.</p></html>

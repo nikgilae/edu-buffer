@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="720" viewBox="0 0 1200 720"><title>Сверка с Edu</title><g font-family="DejaVu Sans, sans-serif">
+<rect x="0" y="0" width="1200" height="720" rx="0" fill="#f4f6fa" stroke="none"/>
+<rect x="0" y="0" width="1200" height="54" rx="0" fill="#114780" stroke="none"/>
+<text x="18" y="35" font-size="22" fill="#fff" font-weight="400">☰</text>
+<text x="71" y="34" font-size="17" fill="#fff" font-weight="700">Личный кабинет</text>
+<text x="953" y="33" font-size="14" fill="#fff" font-weight="400">Школа Икс     •     И. Петров  ⌄</text>
+<rect x="0" y="54" width="55" height="666" rx="0" fill="#355da0" stroke="none"/>
+<text x="17" y="114" font-size="22" fill="#fff" font-weight="400">⌂</text>
+<text x="17" y="175" font-size="22" fill="#fff" font-weight="400">▦</text>
+<rect x="0" y="204" width="55" height="48" rx="0" fill="#5379b5" stroke="none"/>
+<text x="17" y="236" font-size="22" fill="#fff" font-weight="400">◈</text>
+<text x="17" y="297" font-size="22" fill="#fff" font-weight="400">▤</text>
+<text x="17" y="358" font-size="22" fill="#fff" font-weight="400">☑</text>
+<text x="17" y="419" font-size="22" fill="#fff" font-weight="400">☆</text>
+<text x="17" y="480" font-size="22" fill="#fff" font-weight="400">?</text>
+<rect x="55" y="688" width="1145" height="32" rx="0" fill="#114780" stroke="none"/>
+<text x="78" y="709" font-size="12" fill="#fff" font-weight="400">ДГТУ   /   Школа Икс</text>
+<text x="1010" y="709" font-size="12" fill="#fff" font-weight="400">Временный доступ</text>
+<text x="99" y="92" font-size="14" fill="#1268b9" font-weight="400">Школа Икс    /    Ответственный    /    Имитатор Edu</text>
+<text x="98" y="139" font-size="26" fill="#17283c" font-weight="700">Передача в Edu</text>
+<text x="100" y="185" font-size="16" fill="#114780" font-weight="400">И. Петров    •    Профиль сопоставлен    •    Требуют внимания 2 записи</text>
+<text x="100" y="249" font-size="14" fill="#566b82" font-weight="700">Запись</text>
+<text x="451" y="249" font-size="14" fill="#566b82" font-weight="700">Версия</text>
+<text x="628" y="249" font-size="14" fill="#566b82" font-weight="700">Результат имитации</text>
+<text x="943" y="249" font-size="14" fill="#566b82" font-weight="700">Действие</text>
+<rect x="98" y="266" width="1050" height="1" rx="0" fill="#dce4ed" stroke="none"/>
+<text x="100" y="317" font-size="14" fill="#17283c" font-weight="400">Тематический план</text>
+<text x="451" y="317" font-size="14" fill="#17283c" font-weight="400">2</text>
+<text x="628" y="317" font-size="14" fill="#17283c" font-weight="400">Подтверждено</text>
+<text x="943" y="317" font-size="14" fill="#17283c" font-weight="400">Открыть</text>
+<rect x="98" y="334" width="1050" height="1" rx="0" fill="#dce4ed" stroke="none"/>
+<text x="100" y="385" font-size="14" fill="#17283c" font-weight="400">Ведомость ИКС-1 · 15.12</text>
+<text x="451" y="385" font-size="14" fill="#17283c" font-weight="400">2</text>
+<text x="628" y="385" font-size="14" fill="#17283c" font-weight="400">Ответ не получен</text>
+<text x="943" y="385" font-size="14" fill="#17283c" font-weight="400">Проверить запись</text>
+<rect x="98" y="402" width="1050" height="1" rx="0" fill="#dce4ed" stroke="none"/>
+<text x="100" y="453" font-size="14" fill="#17283c" font-weight="400">Защита проекта · баллы</text>
+<text x="451" y="453" font-size="14" fill="#17283c" font-weight="400">1</text>
+<text x="628" y="453" font-size="14" fill="#17283c" font-weight="400">Конфликт версий</text>
+<text x="943" y="453" font-size="14" fill="#17283c" font-weight="400">Сравнить</text>
+<rect x="98" y="470" width="1050" height="1" rx="0" fill="#dce4ed" stroke="none"/>
+<rect x="100" y="535" width="243" height="40" rx="5" fill="#114780" stroke="#114780"/>
+<text x="114" y="561" font-size="14" fill="#fff" font-weight="700">Сверить соответствия</text>
+<rect x="362" y="535" width="243" height="40" rx="5" fill="#fff" stroke="#dce4ed"/>
+<text x="376" y="561" font-size="14" fill="#114780" font-weight="700">Открыть историю</text></g></svg>

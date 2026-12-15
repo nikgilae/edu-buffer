@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="390" height="810" viewBox="0 0 390 810"><title>Расписание на телефоне</title><g font-family="DejaVu Sans, sans-serif">
+<rect x="0" y="0" width="390" height="810" rx="0" fill="#f4f6fa" stroke="none"/>
+<rect x="0" y="0" width="390" height="54" rx="0" fill="#114780" stroke="none"/>
+<text x="18" y="35" font-size="22" fill="#fff" font-weight="400">☰</text>
+<text x="71" y="34" font-size="17" fill="#fff" font-weight="700">Личный кабинет</text>
+<text x="308" y="34" font-size="15" fill="#fff" font-weight="400">И. П.  ⌄</text>
+<text x="19" y="103" font-size="24" fill="#17283c" font-weight="700">Расписание</text>
+<rect x="18" y="128" width="87" height="40" rx="5" fill="#114780" stroke="#114780"/>
+<text x="32" y="154" font-size="14" fill="#fff" font-weight="700">Моё</text>
+<rect x="114" y="128" width="104" height="40" rx="5" fill="#fff" stroke="#dce4ed"/>
+<text x="128" y="154" font-size="14" fill="#114780" font-weight="700">Общее</text>
+<rect x="227" y="128" width="144" height="40" rx="5" fill="#fff" stroke="#dce4ed"/>
+<text x="241" y="154" font-size="14" fill="#114780" font-weight="700">Вид: список</text>
+<text x="20" y="215" font-size="18" fill="#114780" font-weight="700">‹    Вт, 15 декабря 2026    ›</text>
+<rect x="17" y="246" width="355" height="193" rx="4" fill="#fff" stroke="none"/>
+<rect x="17" y="246" width="6" height="193" rx="4" fill="#119acf" stroke="none"/>
+<text x="37" y="280" font-size="15" fill="#114780" font-weight="700">14:15–15:50    ·    ИКС-1</text>
+<text x="37" y="319" font-size="19" fill="#17283c" font-weight="700">Постановка задачи</text>
+<text x="37" y="352" font-size="15" fill="#566b82" font-weight="400">Практика   •   Аудитория 1-424</text>
+<text x="37" y="405" font-size="16" fill="#114780" font-weight="700">Открыть занятие  ›</text>
+<rect x="17" y="457" width="355" height="193" rx="4" fill="#fff" stroke="none"/>
+<rect x="17" y="457" width="6" height="193" rx="4" fill="#119acf" stroke="none"/>
+<text x="37" y="491" font-size="15" fill="#114780" font-weight="700">16:00–17:35    ·    ИКС-2</text>
+<text x="37" y="530" font-size="19" fill="#17283c" font-weight="700">Прототип</text>
+<text x="37" y="563" font-size="15" fill="#566b82" font-weight="400">Практика   •   Аудитория 1-424</text>
+<text x="37" y="616" font-size="16" fill="#114780" font-weight="700">Открыть занятие  ›</text></g></svg>

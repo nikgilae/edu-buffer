@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="720" viewBox="0 0 1200 720"><title>Тематический план</title><g font-family="DejaVu Sans, sans-serif">
+<rect x="0" y="0" width="1200" height="720" rx="0" fill="#f4f6fa" stroke="none"/>
+<rect x="0" y="0" width="1200" height="54" rx="0" fill="#114780" stroke="none"/>
+<text x="18" y="35" font-size="22" fill="#fff" font-weight="400">☰</text>
+<text x="71" y="34" font-size="17" fill="#fff" font-weight="700">Личный кабинет</text>
+<text x="953" y="33" font-size="14" fill="#fff" font-weight="400">Школа Икс     •     И. Петров  ⌄</text>
+<rect x="0" y="54" width="55" height="666" rx="0" fill="#355da0" stroke="none"/>
+<text x="17" y="114" font-size="22" fill="#fff" font-weight="400">⌂</text>
+<text x="17" y="175" font-size="22" fill="#fff" font-weight="400">▦</text>
+<rect x="0" y="204" width="55" height="48" rx="0" fill="#5379b5" stroke="none"/>
+<text x="17" y="236" font-size="22" fill="#fff" font-weight="400">◈</text>
+<text x="17" y="297" font-size="22" fill="#fff" font-weight="400">▤</text>
+<text x="17" y="358" font-size="22" fill="#fff" font-weight="400">☑</text>
+<text x="17" y="419" font-size="22" fill="#fff" font-weight="400">☆</text>
+<text x="17" y="480" font-size="22" fill="#fff" font-weight="400">?</text>
+<rect x="55" y="688" width="1145" height="32" rx="0" fill="#114780" stroke="none"/>
+<text x="78" y="709" font-size="12" fill="#fff" font-weight="400">ДГТУ   /   Школа Икс</text>
+<text x="1010" y="709" font-size="12" fill="#fff" font-weight="400">Временный доступ</text>
+<text x="99" y="92" font-size="14" fill="#1268b9" font-weight="400">Школа Икс    /    Вайб-кодинг и AI-инструменты разработки</text>
+<text x="98" y="139" font-size="26" fill="#17283c" font-weight="700">Тематический план</text>
+<rect x="86" y="176" width="1080" height="315" rx="4" fill="#fff" stroke="none"/>
+<text x="103" y="218" font-size="14" fill="#566b82" font-weight="700">№</text>
+<text x="151" y="218" font-size="14" fill="#566b82" font-weight="700">Дисциплина</text>
+<text x="319" y="218" font-size="14" fill="#566b82" font-weight="700">Тема</text>
+<text x="512" y="218" font-size="14" fill="#566b82" font-weight="700">Тип встречи</text>
+<text x="655" y="218" font-size="14" fill="#566b82" font-weight="700">Преподаватель</text>
+<text x="809" y="218" font-size="14" fill="#566b82" font-weight="700">Описание</text>
+<text x="1074" y="218" font-size="14" fill="#566b82" font-weight="700">Часы</text>
+<rect x="98" y="235" width="1050" height="1" rx="0" fill="#dce4ed" stroke="none"/>
+<text x="103" y="293" font-size="14" fill="#17283c" font-weight="400">1</text>
+<text x="151" y="293" font-size="14" fill="#17283c" font-weight="400">Вайб-кодинг</text>
+<text x="319" y="293" font-size="14" fill="#17283c" font-weight="400">Постановка задачи</text>
+<text x="512" y="293" font-size="14" fill="#17283c" font-weight="400">Практика</text>
+<text x="655" y="293" font-size="14" fill="#17283c" font-weight="400">И. Петров</text>
+<text x="809" y="293" font-size="14" fill="#17283c" font-weight="400">Разбор гипотезы</text>
+<text x="1074" y="293" font-size="14" fill="#17283c" font-weight="400">2</text>
+<rect x="98" y="310" width="1050" height="1" rx="0" fill="#dce4ed" stroke="none"/>
+<text x="103" y="368" font-size="14" fill="#17283c" font-weight="400">2</text>
+<text x="151" y="368" font-size="14" fill="#17283c" font-weight="400">Вайб-кодинг</text>
+<text x="319" y="368" font-size="14" fill="#17283c" font-weight="400">Прототип</text>
+<text x="512" y="368" font-size="14" fill="#17283c" font-weight="400">Практика</text>
+<text x="655" y="368" font-size="14" fill="#17283c" font-weight="400">И. Петров</text>
+<text x="809" y="368" font-size="14" fill="#17283c" font-weight="400">Сборка интерфейса</text>
+<text x="1074" y="368" font-size="14" fill="#17283c" font-weight="400">2</text>
+<rect x="98" y="385" width="1050" height="1" rx="0" fill="#dce4ed" stroke="none"/>
+<text x="103" y="443" font-size="14" fill="#17283c" font-weight="400">3</text>
+<text x="151" y="443" font-size="14" fill="#17283c" font-weight="400">Вайб-кодинг</text>
+<text x="319" y="443" font-size="14" fill="#17283c" font-weight="400">Защита проекта</text>
+<text x="512" y="443" font-size="14" fill="#17283c" font-weight="400">Практика</text>
+<text x="655" y="443" font-size="14" fill="#17283c" font-weight="400">И. Петров</text>
+<text x="809" y="443" font-size="14" fill="#17283c" font-weight="400">Показ результата</text>
+<text x="1074" y="443" font-size="14" fill="#17283c" font-weight="400">2</text>
+<rect x="98" y="460" width="1050" height="1" rx="0" fill="#dce4ed" stroke="none"/>
+<text x="101" y="534" font-size="15" fill="#566b82" font-weight="400">Черновик сохранён   •   У владельца версия 1</text>
+<rect x="100" y="574" width="185" height="40" rx="5" fill="#fff" stroke="#dce4ed"/>
+<text x="114" y="600" font-size="14" fill="#114780" font-weight="700">Изменить тему</text>
+<rect x="298" y="574" width="218" height="40" rx="5" fill="#114780" stroke="#114780"/>
+<text x="312" y="600" font-size="14" fill="#fff" font-weight="700">Передать версию 2</text></g></svg>
