@@ -3,6 +3,7 @@ import { readFileSync, mkdirSync } from "node:fs";
 import { randomBytes, randomUUID } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import { resolve } from "node:path";
+import { lessonTheme, lessonTitle } from "../src/features/schedule/lessonLabels.js";
 
 const credentials = JSON.parse(readFileSync(process.env.EDU_BUFFER_CREDENTIALS || "../.local/demo-credentials.json", "utf8"));
 const artifacts = resolve(process.env.EDU_BUFFER_ITERATION2_ARTIFACTS || "../artifacts/iteration-2");
@@ -24,13 +25,22 @@ async function loginAPI(request, login, password = credentials[login]) {
 async function openJournal(page, lesson) {
   await page.goto("/schedule?date=" + lesson.date + "&view=list&lesson=" + lesson.id);
   const dialog = page.getByRole("dialog");
-  await expect(dialog.getByRole("heading", { name: lesson.topic })).toBeVisible();
+  await expect(dialog.getByRole("heading", { name: lessonTitle(lesson), exact: true })).toBeVisible();
+  if (lessonTheme(lesson)) await expect(dialog.getByText(lessonTheme(lesson), { exact: true })).toBeVisible();
   await dialog.getByRole("link", { name: "Открыть журнал" }).click();
   await expect(page).toHaveURL(/\/lessons\/[^/]+\/journal/);
   await expect(page.getByRole("heading", { name: lesson.topic, level: 1 })).toBeVisible();
 }
 
-test("Итерация 2 · расписание, модуль и журнал Next по связанным ключам", async ({ page }) => {
+test("Итерация 2 · расписание, модуль и журнал Next по связанным ключам", async ({ page, playwright }) => {
+  const responsible = await playwright.request.newContext({ baseURL });
+  try {
+    await loginAPI(responsible, "responsible.demo");
+    const refreshed = await responsible.post("/api/admin/edu/refresh", { data: { month: "2026-12-01" } });
+    expect((await refreshed.json()).status).toBe("ok");
+  } finally {
+    await responsible.dispose();
+  }
   await loginUI(page, "teacher.demo");
   await page.goto("/schedule?date=2026-12-15&view=list");
   await expect(page.locator(".calendar-source").getByText("Образец API Edu", { exact: false })).toBeVisible();
@@ -40,6 +50,11 @@ test("Итерация 2 · расписание, модуль и журнал N
   expect(lesson.rasp_row_id).toBe("20001");
   expect(lesson.plan_external_id).toBe("71001");
   expect(lesson.group_external_id).toBe("30001");
+  expect(lesson.calendar_title).toBe("Пр. Вайб-кодинг и AI-инструменты разработки");
+  expect(lesson.calendar_theme).toBe("1. Постановка задачи");
+  const card = page.locator("[data-lesson-id='L1']");
+  await expect(card.getByRole("heading", { name: lesson.calendar_title, exact: true })).toBeVisible();
+  await expect(card.getByText(lesson.calendar_theme, { exact: true })).toBeVisible();
   const module = await (await page.request.get("/api/modules/M1")).json();
   expect(module.external_id).toBe("70001");
   expect(module.plan.map(row => row.external_id)).toEqual(["71001","71002","71003"]);

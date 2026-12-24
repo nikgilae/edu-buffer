@@ -6,6 +6,7 @@ import { addDays, addMonths, DEMO_DATE, formatDate, monthDays, weekDays } from "
 import { BackLink, Empty, LessonMeta, PageHeading, QueryState } from "../../shared/ui";
 import { ReadState } from "../edu/SourceState";
 import { useAuth } from "../auth/Auth";
+import { lessonLabel, lessonTheme, lessonTitle } from "./lessonLabels";
 
 const VIEWS = [
   ["list", "Список"], ["day", "День"], ["week", "Неделя"], ["month", "Месяц"],
@@ -22,7 +23,13 @@ function ListView({ lessons, openLesson }) {
   return <div className="list-view" data-testid="calendar-list">
     {lessons.map((lesson) => <button key={lesson.id} data-lesson-id={lesson.id} className="lesson-card" onClick={() => openLesson(lesson.id)}>
       <div className="card-time"><strong>{lesson.start_time}</strong><span>{lesson.end_time}</span></div>
-      <div className="lesson-card-copy"><div className="lesson-card-top"><span className="chip">{lesson.group_name}</span><span className="small-muted">{lesson.meeting_type}</span></div><h3>{lesson.topic}</h3><p>{lesson.module_name}</p><div className="lesson-meta"><span><MapPin size={15} />Ауд. {lesson.room}</span><span>{lesson.teacher_name}</span></div></div>
+      <div className="lesson-card-copy">
+        <div className="lesson-card-top"><span className="chip">{lesson.group_name}</span><span className="small-muted">{lesson.meeting_type}</span></div>
+        <h3>{lessonTitle(lesson)}</h3>
+        {lessonTheme(lesson) && <p className="lesson-theme">{lessonTheme(lesson)}</p>}
+        {lesson.module_name && <p>Модуль: {lesson.module_name}</p>}
+        <div className="lesson-meta"><span><MapPin size={15} />Ауд. {lesson.room}</span><span>{lesson.teacher_name}</span></div>
+      </div>
       <span className="lesson-open">Открыть занятие <ChevronRight size={18} /></span>
     </button>)}
   </div>;
@@ -60,9 +67,9 @@ function Timeline({ data, view, date, openLesson, selectDate }) {
         <div className="timeline-scale">{hours.map((hour) => <div key={hour}>{String(hour).padStart(2, "0")}:00</div>)}</div>
         {days.map((day) => {
           const { positions, lanes } = positionEvents(data.lessons.filter((lesson) => lesson.date === day));
-          return <div className="timeline-column" key={day}>{positions.map(({ event, lane, start, end }) => <button key={event.id} data-lesson-id={event.id} className="timeline-event" aria-label={event.topic + ", " + event.start_time + ", " + event.group_name} onClick={() => openLesson(event.id)}
+          return <div className="timeline-column" key={day}>{positions.map(({ event, lane, start, end }) => <button key={event.id} data-lesson-id={event.id} className="timeline-event" aria-label={lessonLabel(event)} title={lessonLabel(event)} onClick={() => openLesson(event.id)}
             style={{ top: (start - startHour * 60) * rowHeight / 60 + "px", height: Math.max(42, (end - start) * rowHeight / 60 - 3) + "px", left: "calc(" + (lane * 100 / lanes) + "% + 3px)", width: "calc(" + (100 / lanes) + "% - 6px)" }}>
-            <span className="event-time">{event.start_time} · {event.group_name}</span><strong>{event.topic}</strong><span>Ауд. {event.room}</span>
+            <span className="event-time">{event.start_time} · {event.group_name}</span><strong>{lessonTitle(event)}</strong>{lessonTheme(event) && <span className="event-theme">{lessonTheme(event)}</span>}<span>Ауд. {event.room}</span>
           </button>)}</div>;
         })}
       </div>
@@ -77,7 +84,7 @@ function Month({ data, date, openLesson, selectDate }) {
       const events = data.lessons.filter((lesson) => lesson.date === day);
       return <div className={"month-cell" + (day.slice(0, 7) !== date.slice(0, 7) ? " other-month" : "") + (day === date ? " current-day" : "")} key={day}>
         <button className="day-number" aria-label={"Открыть день " + formatDate(day, { day: "numeric", month: "long", year: "numeric" })} onClick={() => selectDate(day)}>{Number(day.slice(-2))}</button>
-        {events.map((event) => <button key={event.id} data-lesson-id={event.id} className="month-event" onClick={() => openLesson(event.id)} aria-label={event.topic + ", " + event.start_time + ", " + event.group_name}><strong>{event.start_time}</strong><span>{event.group_name}</span><span className="month-topic">{event.topic}</span></button>)}
+        {events.map((event) => <button key={event.id} data-lesson-id={event.id} className="month-event" onClick={() => openLesson(event.id)} aria-label={lessonLabel(event)} title={lessonLabel(event)}><strong>{event.start_time}</strong><span>{event.group_name}</span><strong className="month-discipline">{lessonTitle(event)}</strong>{lessonTheme(event) && <span className="month-topic">{lessonTheme(event)}</span>}</button>)}
       </div>;
     })}</div>
   </div>;
@@ -89,7 +96,8 @@ function LessonContent({ lesson, moduleLink, journalLink }) {
   const request = move.data?.request;
   return <>
     <span className="chip">{lesson.meeting_type}</span>
-    <h2 id="lesson-title">{lesson.topic}</h2>
+    <h2 id="lesson-title">{lessonTitle(lesson)}</h2>
+    {lessonTheme(lesson) && <p className="lesson-detail-theme">{lessonTheme(lesson)}</p>}
     <p className="lesson-detail-date">{formatDate(lesson.date, { weekday: "long", day: "numeric", month: "long" })}</p>
     <dl className="details-grid lesson-details">
       <div><dt><Clock3 size={16} />Время</dt><dd>{lesson.start_time}–{lesson.end_time}</dd></div>

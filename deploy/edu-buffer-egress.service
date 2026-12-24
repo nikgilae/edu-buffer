@@ -1,0 +1,8 @@
+[Unit]
+Description=Restrict Edu Buffer container egress to Edu and cloud DNS
+Requires=docker.service
+After=docker.service network-online.target
+Wants=network-online.target
+[Service]
+Type=oneshot
+ExecStart=/usr/local/libexec/edu-buffer-egress

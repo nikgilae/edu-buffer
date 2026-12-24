@@ -117,7 +117,8 @@ test("AC-02 · календарь, фильтры, карточка и возв�
   await assertLessons(page, ["L3"]);
   await page.locator("[data-lesson-id='L3']").click();
   const dialog = page.getByRole("dialog", { name: "Карточка занятия" });
-  await expect(dialog.getByRole("heading", { name: "Защита проекта" })).toBeVisible();
+  await expect(dialog.getByRole("heading", { name: "Вайб-кодинг и AI-инструменты разработки", exact: true })).toBeVisible();
+  await expect(dialog.getByText("3. Защита проекта", { exact: true })).toBeVisible();
   await expect(dialog.getByRole("button", { name: "Закрыть карточку занятия" })).toBeFocused();
   await page.keyboard.press("Tab");
   await expect(dialog.getByRole("link", { name: /Вайб-кодинг/ })).toBeFocused();
@@ -217,7 +218,8 @@ test("AC-10 · ширины 360, 390, 768, 1440 и снимки календар
     await noOverflow(page);
     if (width === 1440) await page.screenshot({ path: artifacts + "/module-1440.png", fullPage: true, animations: "disabled" });
     await page.goto("/schedule?date=2026-12-15&view=list&lesson=L1");
-    await expect(page.getByRole("dialog").getByRole("heading", { name: "Постановка задачи" })).toBeVisible();
+    await expect(page.getByRole("dialog").getByRole("heading", { name: "Пр. Вайб-кодинг и AI-инструменты разработки", exact: true })).toBeVisible();
+    await expect(page.getByRole("dialog").getByText("1. Постановка задачи", { exact: true })).toBeVisible();
     await noOverflow(page);
     if (width === 390) await page.screenshot({ path: artifacts + "/lesson-390.png", animations: "disabled" });
     await page.keyboard.press("Escape");

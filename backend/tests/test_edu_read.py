@@ -1,10 +1,11 @@
 import copy
 import os
 import unittest
+from urllib.error import HTTPError, URLError
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date
 from threading import Event
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 
 import psycopg
 from psycopg.rows import dict_row
@@ -142,6 +143,30 @@ class ContractsTest(unittest.TestCase):
                         transport.get(path, {})
                 opener.assert_not_called()
 
+    def test_http_transport_retries_transient_get_once(self):
+        env = {"EDU_READ_SOURCE": "edu", "EDU_ACCESS_TOKEN": "fixture-test-token",
+               "EDU_READ_TIMEOUT_SECONDS": "25"}
+        with patch.dict(os.environ, env):
+            transport = HttpTransport()
+            response = MagicMock()
+            response.__enter__.return_value.status = 200
+            response.__enter__.return_value.read.return_value = b'{"state":1,"data":{}}'
+            with patch.object(transport.opener, "open", side_effect=[URLError(TimeoutError()), response]) as opener, \
+                    patch("app.integrations.edu.reader.time.sleep") as delay:
+                self.assertEqual(transport.get(CALENDAR, {}), (200, {"state": 1, "data": {}}))
+                self.assertEqual(opener.call_count, 2)
+                self.assertEqual(opener.call_args.kwargs["timeout"], 25)
+                delay.assert_called_once_with(1)
+            with patch.object(transport.opener, "open", side_effect=TimeoutError) as opener, \
+                    patch("app.integrations.edu.reader.time.sleep"):
+                with self.assertRaises(ReadError) as caught:
+                    transport.get(CALENDAR, {})
+                self.assertEqual(caught.exception.code, "network")
+                self.assertEqual(opener.call_count, 2)
+            with patch.object(transport.opener, "open", side_effect=HTTPError("", 429, "", {}, None)) as opener:
+                self.assertEqual(transport.get(CALENDAR, {}), (429, {}))
+                opener.assert_called_once()
+
     def test_group_filter_and_ambiguous_column(self):
         reader = EduReader(CONTEXT)
         data = reader.journal("20005")
@@ -235,6 +260,23 @@ class PersistenceTest(unittest.TestCase):
         assignment = self.conn.execute("SELECT module_id FROM assignments JOIN accounts ON account_id=accounts.id WHERE login='teacher.demo'").fetchone()
         self.assertEqual(assignment["module_id"], "M1")
         self.assertEqual([r["plan_row_id"] for r in visible_plan(self.conn,self.responsible,"M1",[])],["P1","P2","P3"])
+
+    def test_calendar_labels_are_stored_independently_of_plan(self):
+        original = self.lesson("L1")
+        calendar = EduReader(CONTEXT).calendar(PERIOD)
+        calendar["raspList"][0]["name"] = "Пр. Дисциплина из календаря"
+        calendar["raspList"][0]["info"]["theme"] = "37. Тема из календаря"
+        result = refresh(self.conn, PERIOD, reader=EduReader(CONTEXT, ControlledTransport({CALENDAR: (200, {"state": 1, "data": calendar})})))
+        self.assertEqual(result["status"], "ok")
+        lesson = self.lesson("L1")
+        self.assertEqual((lesson["calendar_title"], lesson["calendar_theme"]),
+                         ("Пр. Дисциплина из календаря", "37. Тема из календаря"))
+        for key in ("id", "module_id", "plan_row_id", "position", "topic", "discipline", "rasp_row_id"):
+            self.assertEqual(lesson[key], original[key])
+        calendar["raspList"][0]["info"]["theme"] = ""
+        result = refresh(self.conn, PERIOD, reader=EduReader(CONTEXT, ControlledTransport({CALENDAR: (200, {"state": 1, "data": calendar})})))
+        self.assertEqual(result["status"], "ok")
+        self.assertEqual(self.lesson("L1")["calendar_theme"], "")
 
     def test_calendar_settings_with_course_numbers(self):
         settings = EduReader(CONTEXT).settings()

@@ -1,0 +1,8 @@
+[Unit]
+Description=Refresh Edu Buffer allowed Edu addresses
+[Timer]
+OnBootSec=1min
+OnUnitActiveSec=5min
+Unit=edu-buffer-egress.service
+[Install]
+WantedBy=timers.target

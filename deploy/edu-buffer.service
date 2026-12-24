@@ -1,0 +1,16 @@
+[Unit]
+Description=Edu Buffer production application
+After=docker.service network-online.target ufw.service
+Requires=docker.service
+Wants=network-online.target
+[Service]
+Type=oneshot
+RemainAfterExit=true
+WorkingDirectory=/srv/edu-buffer
+ExecStartPre=/usr/local/libexec/edu-buffer-egress
+ExecStart=/usr/local/libexec/edu-buffer-compose up -d --no-build --wait backend
+ExecStop=/usr/local/libexec/edu-buffer-compose stop backend db
+TimeoutStartSec=180
+TimeoutStopSec=90
+[Install]
+WantedBy=multi-user.target

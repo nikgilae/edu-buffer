@@ -178,6 +178,7 @@ def _store_snapshot(conn, context, period, modules, lessons, issues, settings):
             "external_teacher_id": lesson["external_teacher_id"], "teacher_id": teacher_id,
             "teacher_name": lesson["teacher_name"], "starts_at": lesson["starts_at"],
             "ends_at": lesson["ends_at"], "room": lesson["room"], "source_period": period,
+            "calendar_title": lesson["calendar_title"], "calendar_theme": lesson["calendar_theme"],
             "calendar_active": True, "review_reason": lesson["review_reason"], "synced_at": now,
         }, "external_key", external in bindings.get("lesson", {}))
     missing = conn.execute(

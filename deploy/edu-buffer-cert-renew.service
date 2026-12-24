@@ -1,0 +1,7 @@
+[Unit]
+Description=Renew Edu Buffer IP certificate
+After=network-online.target nginx.service
+Wants=network-online.target
+[Service]
+Type=oneshot
+ExecStart=/opt/edu-buffer-certbot/bin/certbot renew --quiet

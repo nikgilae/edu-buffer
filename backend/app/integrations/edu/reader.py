@@ -1,7 +1,9 @@
 """Read-only Edu HTTP contracts observed in the development archive."""
 
 import json
+import logging
 import os
+import time
 from dataclasses import dataclass
 from datetime import date
 from urllib.error import HTTPError, URLError
@@ -9,6 +11,8 @@ from urllib.parse import urlencode
 from urllib.request import HTTPRedirectHandler, ProxyHandler, Request, build_opener
 
 from app.config import ROOT
+
+logger = logging.getLogger(__name__)
 
 EDU_BASE = "https://edu.donstu.ru"
 SETTINGS = "/api/RaspManagerInfo"
@@ -95,6 +99,12 @@ class HttpTransport:
         token = os.environ.get("EDU_ACCESS_TOKEN", "").strip()
         if not token:
             raise ReadError("configuration", "Учётная запись Edu ещё не подключена")
+        try:
+            self.timeout = int(os.environ.get("EDU_READ_TIMEOUT_SECONDS", "12"))
+            if not 1 <= self.timeout <= 60:
+                raise ValueError
+        except ValueError as error:
+            raise ReadError("configuration", "Тайм-аут чтения Edu должен быть от 1 до 60 секунд") from error
         self.headers = {"Accept": "application/json", "Authorization": f"Bearer {token}"}
         for env, header in [
             ("EDU_CLIENT_VERSION", "Client-Version"), ("EDU_FP", "fp"),
@@ -110,18 +120,26 @@ class HttpTransport:
         if path not in READ_PATHS:
             raise ReadError("contract", "Операция чтения не предусмотрена")
         address = EDU_BASE + path + "?" + urlencode(params)
-        try:
-            with self.opener.open(Request(address, headers=self.headers, method="GET"), timeout=12) as response:
-                raw = response.read(16 * 1024 * 1024 + 1)
-                if len(raw) > 16 * 1024 * 1024:
-                    raise ReadError("contract", "Размер ответа Edu превышает допустимый объём")
-                return response.status, json.loads(raw)
-        except HTTPError as error:
-            return error.code, {}
-        except (TimeoutError, URLError, OSError) as error:
-            raise ReadError("network", "Источник Edu недоступен. Повторите обновление позже.") from error
-        except (ValueError, UnicodeError) as error:
-            raise ReadError("contract", "Edu вернул ответ неизвестного формата") from error
+        for attempt in range(2):
+            try:
+                with self.opener.open(Request(address, headers=self.headers, method="GET"), timeout=self.timeout) as response:
+                    raw = response.read(16 * 1024 * 1024 + 1)
+                    if len(raw) > 16 * 1024 * 1024:
+                        raise ReadError("contract", "Размер ответа Edu превышает допустимый объём")
+                    return response.status, json.loads(raw)
+            except HTTPError as error:
+                return error.code, {}
+            except (TimeoutError, URLError, OSError) as error:
+                cause = error.reason if isinstance(error, URLError) else error
+                # Only repeat transient GET failures. Never log query parameters,
+                # response data or the original exception text.
+                logger.warning("Edu GET %s failed (%s), attempt %d", path, type(cause).__name__, attempt + 1)
+                if attempt == 0 and isinstance(cause, (TimeoutError, ConnectionError)):
+                    time.sleep(1)
+                    continue
+                raise ReadError("network", "Источник Edu недоступен. Повторите обновление позже.") from error
+            except (ValueError, UnicodeError) as error:
+                raise ReadError("contract", "Edu вернул ответ неизвестного формата") from error
 
 
 class EduReader:

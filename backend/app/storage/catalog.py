@@ -5,7 +5,7 @@ from app.domain.calendar import lesson_local
 LESSON_SELECT = """
     SELECT l.id, l.module_id, m.name AS module_name, l.group_id,
            g.name AS group_name, l.teacher_id, l.teacher_name,
-           l.starts_at, l.ends_at, l.room, l.plan_row_id,
+           l.starts_at, l.ends_at, l.room, l.plan_row_id, l.calendar_title, l.calendar_theme,
            l.source_context, l.rasp_row_id, l.rasp_row_ids, l.review_reason, l.synced_at,
            l.external_teacher_id, g.external_id AS group_external_id, p.external_id AS plan_external_id,
            p.position, p.discipline, p.topic, p.meeting_type, p.description, p.hours

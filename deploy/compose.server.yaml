@@ -8,3 +8,8 @@ services:
     restart: unless-stopped
     ports:
       - "127.0.0.1:8001:8000"
+
+networks:
+  default:
+    driver_opts:
+      com.docker.network.bridge.name: br-edu-buffer

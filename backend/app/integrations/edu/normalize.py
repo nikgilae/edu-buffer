@@ -227,6 +227,8 @@ def calendar_events(data, modules, context, period, group_schedules=None):
                 "external_teacher_id": teacher_id,
                 "teacher_name": teachers_by_id.get(teacher_id) or "Требуется сверка",
                 "starts_at": start, "ends_at": end, "room": text(info.get("aud")),
+                "calendar_title": text(event.get("name"), None),
+                "calendar_theme": info["theme"].strip() if isinstance(info.get("theme"), str) else None,
                 "review_reason": reason,
             })
     return lessons, issues
