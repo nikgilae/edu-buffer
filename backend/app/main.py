@@ -7,6 +7,7 @@ from fastapi.exceptions import RequestValidationError
 
 from app.api import access, auth, edu, learning, work, materials, transfer
 from app.api.dependencies import Db
+from app.api.protection import RequestGuard
 from app.config import DATABASE_URL, READ_SOURCE
 from app.storage.source_mode import verify_mode
 
@@ -17,21 +18,9 @@ async def lifespan(app):
     yield
 
 
-app = FastAPI(title="Edu Buffer", version="0.1.0", lifespan=lifespan)
-
-
-@app.middleware("http")
-async def protect_requests(request: Request, call_next):
-    if request.url.path.startswith("/api/"):
-        origin = request.headers.get("origin")
-        if request.method not in ("GET", "HEAD", "OPTIONS") and origin:
-            expected = f"{request.url.scheme}://{request.headers.get('host')}"
-            if origin != expected:
-                return JSONResponse({"detail": "Запрос из другого источника отклонён"}, status_code=403)
-        response = await call_next(request)
-        response.headers["Cache-Control"] = "no-store"
-        return response
-    return await call_next(request)
+app = FastAPI(title="Edu Buffer", version="0.1.0", lifespan=lifespan,
+              docs_url=None, redoc_url=None, openapi_url=None)
+app.add_middleware(RequestGuard)
 
 
 @app.exception_handler(RequestValidationError)

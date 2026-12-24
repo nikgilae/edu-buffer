@@ -1,0 +1,10 @@
+# Overlay for the host nginx HTTPS configuration.
+services:
+  db:
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:55433:5432"
+  backend:
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8001:8000"

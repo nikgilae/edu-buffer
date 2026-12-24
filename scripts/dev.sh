@@ -3,6 +3,12 @@ set -euo pipefail
 
 cd "$(dirname "$0")/.."
 ROOT="$PWD"
+umask 077
+mkdir -p .local
+chmod 700 .local
+if [[ -x "$ROOT/.local/node-runtime/node_modules/.bin/node" ]]; then
+  export PATH="$ROOT/.local/node-runtime/node_modules/.bin:$PATH"
+fi
 clear_edu_session() {
   unset EDU_ACCESS_TOKEN EDU_COOKIE EDU_FP EDU_USER_ID EDU_CLIENT_VERSION EDU_CURRENT_PATH
 }
@@ -40,7 +46,7 @@ esac
 mkdir -p "$SOCKET"
 chmod 700 "$SOCKET"
 if [[ ! -x .venv/bin/python ]]; then
-  without_edu_session uv venv --python 3.12 .venv
+  without_edu_session uv venv --python "${EDU_BUFFER_PYTHON:-3.12.16}" .venv
 fi
 without_edu_session uv pip install --python .venv/bin/python -r backend/requirements.txt
 [[ -d frontend/node_modules ]] || without_edu_session npm --prefix frontend ci
@@ -68,7 +74,7 @@ if ! without_edu_session "$PG_BIN/psql" "dbname=postgres user=edu_buffer host='$
 fi
 without_edu_session .venv/bin/python -m app.migrate
 without_edu_session .venv/bin/python -m app.seed
-.venv/bin/python -m uvicorn app.main:app --host 127.0.0.1 --port "$API_PORT" &
+.venv/bin/python -m uvicorn app.main:app --host 127.0.0.1 --port "$API_PORT" --no-access-log &
 api_pid=$!
 (
   clear_edu_session

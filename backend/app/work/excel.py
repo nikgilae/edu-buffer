@@ -6,6 +6,7 @@ from decimal import Decimal, InvalidOperation
 from openpyxl import load_workbook
 
 from app.work.drafts import Problem
+from app.domain.office_archive import validate_archive
 
 MAX_FILE = 5 * 1024 * 1024
 REQUIRED = {"Дисциплина", "Тема", "Тип встречи", "Продолжительность, часов", "Преподаватель"}
@@ -21,7 +22,8 @@ def preview(content: bytes, current: dict):
         raise Problem(422, "file_size", "Выберите Excel-файл размером до 5 МиБ.")
     try:
         with ZipFile(BytesIO(content)) as archive:
-            if sum(item.file_size for item in archive.infolist()) > 40 * 1024 * 1024 or "[Content_Types].xml" not in archive.namelist():
+            validate_archive(archive, 40 * 1024 * 1024)
+            if "[Content_Types].xml" not in archive.namelist():
                 raise ValueError("invalid workbook")
         book = load_workbook(BytesIO(content), read_only=True, data_only=False, keep_links=False)
     except Exception as exc:

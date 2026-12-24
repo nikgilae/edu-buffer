@@ -2,6 +2,9 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 ROOT="$PWD"
+if [[ -x "$ROOT/.local/node-runtime/node_modules/.bin/node" ]]; then
+  export PATH="$ROOT/.local/node-runtime/node_modules/.bin:$PATH"
+fi
 export DATABASE_URL=${DATABASE_URL:-"dbname=edu_buffer user=edu_buffer host=$ROOT/.local/postgres-socket port=${EDU_BUFFER_PG_PORT:-55432}"}
 export EDU_BUFFER_TEST_DATABASE_URL=${EDU_BUFFER_TEST_DATABASE_URL:-$DATABASE_URL}
 export EDU_BUFFER_CREDENTIALS=${EDU_BUFFER_CREDENTIALS:-"$ROOT/.local/demo-credentials.json"}

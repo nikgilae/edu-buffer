@@ -7,7 +7,7 @@ from app.config import COOKIE_NAME, READ_SOURCE, display_now
 from app.domain.security import session_hash
 from app.storage.database import db
 
-Db = Annotated[Connection, Depends(db)]
+Db = Annotated[Connection, Depends(db, scope="function")]
 
 
 def current_user(conn: Db, token: Annotated[str | None, Cookie(alias=COOKIE_NAME)] = None) -> dict:

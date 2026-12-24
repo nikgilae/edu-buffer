@@ -93,6 +93,7 @@ def create_account(form: NewAccount, conn: Db, user: Responsible):
         )
     except UniqueViolation as exc:
         raise HTTPException(409, "Такой логин уже используется") from exc
+    conn.execute("INSERT INTO access_audit(actor_id, account_id, action) VALUES (%s, %s, 'created')", (user["id"], account_id))
     return {"id": account_id, "login": form.login.lower(), "expires_at": expires}
 
 
@@ -105,4 +106,10 @@ def revoke(account_id: UUID, conn: Db, user: Responsible):
     if result is None:
         raise HTTPException(404, "Учётная запись не найдена")
     conn.execute("DELETE FROM sessions WHERE account_id = %s", (account_id,))
+    conn.execute("INSERT INTO access_audit(actor_id, account_id, action) VALUES (%s, %s, 'revoked')", (user["id"], account_id))
     return {"ok": True}
+
+
+@router.get("/access-audit")
+def audit(conn: Db, user: Responsible):
+    return conn.execute("SELECT actor_id, operator_name, account_id, action, created_at FROM access_audit ORDER BY id DESC LIMIT 200").fetchall()

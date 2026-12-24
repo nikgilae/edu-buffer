@@ -42,6 +42,7 @@ class ContractsTest(unittest.TestCase):
         for response, expected in [
             ((401, {}), "session_expired"),
             ((403, {}), "forbidden"),
+            ((429, {}), "http"),
             ((500, {}), "http"),
             ((200, {"state": -2, "data": {}}), "application"),
             ((200, {"state": 1, "data": []}), "contract"),
@@ -247,7 +248,10 @@ class PersistenceTest(unittest.TestCase):
         for response, expected in [
             ((401, {}), "session_expired"),
             ((403, {}), "forbidden"),
+            ((429, {}), "http"),
             ((200, {"state": -1, "data": {"raspList": []}}), "application"),
+            ((200, {"state": 1, "data": []}), "contract"),
+            ((503, {}), "http"),
             (ReadError("network", "Сетевая ошибка"), "network"),
         ]:
             result = refresh(self.conn, PERIOD, reader=EduReader(CONTEXT, ControlledTransport({CALENDAR: response})))

@@ -1,15 +1,17 @@
 import secrets
 from datetime import datetime, timedelta, timezone
 from typing import Annotated
+from threading import BoundedSemaphore
 
 from fastapi import APIRouter, Cookie, HTTPException, Response
 from pydantic import BaseModel, Field
 
 from app.api.dependencies import Db, User
 from app.config import COOKIE_NAME, SECURE_COOKIE, READ_SOURCE, display_now
-from app.domain.security import session_hash, verify_password
+from app.domain.security import reserve_login_attempt, session_hash, verify_password
 
 router = APIRouter(prefix="/auth", tags=["auth"])
+verification_slots = BoundedSemaphore(4)
 
 
 class LoginRequest(BaseModel):
@@ -19,14 +21,26 @@ class LoginRequest(BaseModel):
 
 @router.post("/login")
 def login(form: LoginRequest, response: Response, conn: Db):
+    username = form.login.strip().lower()
+    key = reserve_login_attempt(conn, username)
+    if key is None or not verification_slots.acquire(blocking=False):
+        raise HTTPException(429, "Слишком много попыток входа. Повторите позже.", headers={"Retry-After": "300"})
+    try:
+        return authenticate(form, username, key, response, conn)
+    finally:
+        verification_slots.release()
+
+
+def authenticate(form, username, key, response, conn):
     account = conn.execute(
-        "SELECT * FROM accounts WHERE login = %s FOR UPDATE", (form.login.strip().lower(),)
+        "SELECT * FROM accounts WHERE login = %s FOR UPDATE", (username,)
     ).fetchone()
     if not verify_password(form.password, account["password_hash"] if account else None):
         raise HTTPException(401, "Проверьте логин и пароль")
     now = datetime.now(timezone.utc)
     if account["revoked_at"] or account["expires_at"] <= now:
         raise HTTPException(403, "Доступ завершён. Обратитесь к Даниилу для продления.")
+    conn.execute("DELETE FROM login_attempt_limits WHERE key = %s", (key,))
     token = secrets.token_urlsafe(32)
     expires = min(account["expires_at"], now + timedelta(hours=12))
     conn.execute("DELETE FROM sessions WHERE expires_at <= now() AND account_id = %s", (account["id"],))

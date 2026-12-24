@@ -90,9 +90,9 @@ def schedule(
         kind = Context.from_key(context).kind
         for period in sorted(periods):
             state = refresh_state(conn, context, period)
-            if state["status"] == "not_loaded" and context_for(period, kind).key == context:
-                # Load a previously unseen month only in an already authorized
-                # source context; failed attempts are retried by the responsible role.
+            if state["status"] == "not_loaded" and kind == "fixture" and context_for(period, kind).key == context:
+                # Fixture navigation can populate synthetic months. Live refresh is
+                # explicit and restricted to the responsible role.
                 lock_refresh(conn, context)
                 state = refresh_state(conn, context, period)
                 if state["status"] == "not_loaded":

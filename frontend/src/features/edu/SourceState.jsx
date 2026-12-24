@@ -18,6 +18,7 @@ export function ReadState({ state, context, period = false, compact = false }) {
   return <div className={"read-state" + (compact ? " compact" : "")}>
     <span className="read-source"><Database size={15} />{sourceLabel(context || state?.source_context)}{period && state?.period ? " · " + formatDate(state.period, { month: "long", year: "numeric" }) : ""}</span>
     {status && <Status variant={status === "ok" ? "success" : status === "review" || status === "error" ? "warning" : "neutral"}>{label}</Status>}
+    {status === "not_loaded" && (context || state?.source_context)?.startsWith("edu:") && <span className="read-timestamp">Попросите ответственного обновить этот месяц.</span>}
     {state?.last_success_at && <span className="read-timestamp">Последнее успешное чтение · {expiresLabel(state.last_success_at)} МСК</span>}
     {state?.error_message && <span className="read-error"><AlertTriangle size={15} />{state.error_message}{state.last_success_at ? " Показаны сохранённые данные." : ""}</span>}
   </div>;

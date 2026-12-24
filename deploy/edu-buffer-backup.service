@@ -1,0 +1,13 @@
+[Unit]
+Description=Edu Buffer daily PostgreSQL backup
+
+[Service]
+Type=oneshot
+User=edu-buffer
+WorkingDirectory=/srv/edu-buffer
+ExecStart=/srv/edu-buffer/deploy/backup-server.sh
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ReadWritePaths=/srv/edu-buffer/.local/backups

@@ -26,7 +26,8 @@ async function openJournal(page, lesson) {
   const dialog = page.getByRole("dialog");
   await expect(dialog.getByRole("heading", { name: lesson.topic })).toBeVisible();
   await dialog.getByRole("link", { name: "Открыть журнал" }).click();
-  await expect(page.getByRole("heading", { name: lesson.topic })).toBeVisible();
+  await expect(page).toHaveURL(/\/lessons\/[^/]+\/journal/);
+  await expect(page.getByRole("heading", { name: lesson.topic, level: 1 })).toBeVisible();
 }
 
 test("Итерация 2 · расписание, модуль и журнал Next по связанным ключам", async ({ page }) => {

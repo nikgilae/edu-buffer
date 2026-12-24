@@ -41,7 +41,7 @@ def main():
         print('Заполните логин и пароль в локальном файле.')
         return 1
     jar = http.cookiejar.CookieJar()
-    opener = urllib.request.build_opener(NoRedirect(), urllib.request.HTTPCookieProcessor(jar))
+    opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), NoRedirect(), urllib.request.HTTPCookieProcessor(jar))
     fingerprint = uuid.uuid4().hex
     headers = {'Accept': 'application/json', 'Content-Type': 'application/json', 'fp': fingerprint}
     settings = request(opener, '/api/auth/settings', headers)

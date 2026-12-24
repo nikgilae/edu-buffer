@@ -6,7 +6,7 @@ from dataclasses import dataclass
 from datetime import date
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
-from urllib.request import HTTPRedirectHandler, Request, build_opener
+from urllib.request import HTTPRedirectHandler, ProxyHandler, Request, build_opener
 
 from app.config import ROOT
 
@@ -104,7 +104,7 @@ class HttpTransport:
             value = os.environ.get(env)
             if value:
                 self.headers[header] = value
-        self.opener = build_opener(NoRedirect())
+        self.opener = build_opener(ProxyHandler({}), NoRedirect())
 
     def get(self, path: str, params: dict):
         if path not in READ_PATHS:
