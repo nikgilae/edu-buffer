@@ -1,0 +1,23 @@
+.env
+.env.*
+!.env.example
+.local/
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+node_modules/
+frontend/dist/
+frontend/test-results/
+frontend/playwright-report/
+
+# Private materials
+*.zip
+*.har
+/artifacts/iteration-*/
+/private/
+/specs/integration-*.md
+/specs/operations.md
+/specs/pilot-*.md
+/specs/technical-guide.md
+/EDU-BUFFER-*ITERATIONS.md
