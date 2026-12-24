@@ -182,11 +182,10 @@ async function bufferModel(teacher, responsible, account, expected, run) {
   start = performance.now();
   await responsible.goto("/transfer");
   await responsible.locator("[data-transfer-account='"+account.username+"']").click();
-  await responsible.getByLabel("Штатный userID",{exact:true}).fill(String(90000+run));
-  await responsible.getByLabel("Штатный teacherID",{exact:true}).selectOption("10001");
-  await responsible.getByLabel("Основание сопоставления").fill("Вымышленный профиль пилота");
-  await button(responsible,"Подтвердить профиль").click();
-  await expect(responsible.getByText("Сопоставлено",{exact:true})).toBeVisible();
+  await expect(responsible.getByRole("heading",{name:"Назначение для передачи"})).toBeVisible();
+  await expect(responsible.getByText("Назначение доступно",{exact:true})).toBeVisible();
+  await expect(responsible.getByLabel("Штатный userID",{exact:true})).toHaveCount(0);
+  await expect(responsible.getByLabel("Штатный teacherID",{exact:true})).toHaveCount(0);
   for (const kind of ["plan","attendance"]) {
     const item = await prepare(responsible,kind);
     await button(item,"Передать оставшиеся строки").click();
@@ -195,7 +194,7 @@ async function bufferModel(teacher, responsible, account, expected, run) {
   const transferMove = await prepare(responsible,"move");
   await button(transferMove,"Решение по строке").click();
   await transferMove.getByLabel("Основание решения").fill("Репетиция согласованного ручного переноса");
-  await transferMove.getByLabel("Внешний ID или доказательство сверки").fill("DEMO-L1-"+run);
+  await transferMove.getByLabel("Доказательство проверки в Edu").fill("DEMO-L1-"+run);
   await button(transferMove,"Зафиксировать решение").click();
   await expect(transferMove.getByText("Ручное подтверждение",{exact:true})).toBeVisible();
   await expect(responsible.getByText("Осталось: 0",{exact:true})).toBeVisible();

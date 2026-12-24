@@ -68,6 +68,39 @@ test("Итерация 2 · расписание, модуль и журнал N
   expect((await page.request.post("/api/admin/edu/refresh", { data: { month: "2026-12-01" } })).status()).toBe(403);
 });
 
+test("Итерация 7 · видимый прогресс обновления и проверка внешних соединений", async ({ page, context }) => {
+  const origins = new Set();
+  context.on("request", request => origins.add(new URL(request.url()).origin));
+  await loginUI(page, "responsible.demo");
+  const initial = await (await page.request.get("/api/admin/edu/status?month=2026-12-01")).json();
+  let state = initial;
+  let release;
+  const finished = new Promise(resolve => { release = resolve; });
+  await context.route("**/api/admin/edu/status?*", route => route.fulfill({ json: state }));
+  await context.route("**/api/admin/edu/refresh", async route => {
+    state = { ...initial, progress: { period: initial.period, phase: "modules", completed: 1, total: 3 } };
+    await finished;
+    await route.fulfill({ json: state });
+  });
+  try {
+    await page.getByRole("button", { name: "Обновить из источника" }).click();
+    await expect(page.getByText("Загрузка карточек модулей · 1 из 3")).toBeVisible();
+    await expect(page.getByRole("button", { name: "Обновление…" })).toBeDisabled();
+    await expect(page.getByText("Последнее успешное чтение", { exact: false })).toBeVisible();
+    const another = await context.newPage();
+    await another.goto("/access");
+    await expect(another.getByText("Загрузка карточек модулей · 1 из 3")).toBeVisible();
+    state = { ...initial, progress: null };
+    release();
+    await expect(page.getByRole("button", { name: "Обновить из источника" })).toBeEnabled();
+    await expect(another.getByRole("button", { name: "Обновить из источника" })).toBeEnabled();
+    expect([...origins]).toEqual([new URL(baseURL).origin]);
+    await another.close();
+  } finally {
+    release();
+  }
+});
+
 test("Итерация 2 · каталог ответственного, строки многогруппового события и сверка", async ({ playwright, page }) => {
   await loginUI(page, "responsible.demo");
   await expect(page.getByRole("heading", { name: "Источник данных Edu" })).toBeVisible();

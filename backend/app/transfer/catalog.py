@@ -2,7 +2,7 @@
 
 from fastapi.encoders import jsonable_encoder
 
-from app.config import READ_SOURCE, MOSCOW
+from app.config import READ_SOURCE, MOSCOW, EDU_WRITE_ENABLED
 from app.integrations.edu.sync import read_journal
 from app.storage.catalog import visible_modules, visible_groups, visible_lessons, visible_plan
 from app.work.drafts import fingerprint
@@ -19,7 +19,8 @@ def candidate(kind, object_id, version_key, version_number, label, module, conte
         "version_key": str(version_key), "version": version_number, "label": label,
         "module": {"id": module["id"], "name": module["name"], "external_id": module["external_id"], "context": module["source_context"]},
         "content": content, "rows": rows, "issues": list(dict.fromkeys(issues)), "dependencies": list(dict.fromkeys(dependencies)),
-        "method": method if READ_SOURCE == "fixture" and (module["source_context"] or "").startswith("fixture:") else "manual",
+        "method": method if READ_SOURCE == "fixture" and (module["source_context"] or "").startswith("fixture:") else
+                  "edu" if EDU_WRITE_ENABLED and kind in ("plan", "attendance") and (module["source_context"] or "").startswith("edu:") else "manual",
     }
     entry = jsonable_encoder(entry)
     entry["token"] = fingerprint(entry)
@@ -55,7 +56,7 @@ class Inventory:
         if not module["external_id"] or not module["source_context"] or not module["catalog_active"]:
             issues.append("Модуль отсутствует в актуальном каталоге Edu или внешний ключ не определён.")
         if self.profile and self.profile["source_context"] != module["source_context"]:
-            issues.append("Контекст штатного профиля отличается от контекста модуля.")
+            issues.append("Контекст ранее подготовленной передачи отличается от контекста модуля.")
         return issues
 
     def group_target(self, module, group_id):
@@ -70,8 +71,6 @@ class Inventory:
         issues = []
         if not self.group_target(module, lesson["group_id"]) or lesson["source_context"] != module["source_context"]:
             issues.append("Группа или контекст занятия не совпадает с назначением.")
-        if self.profile and lesson["external_teacher_id"] != self.profile["external_teacher_id"]:
-            issues.append("teacherID занятия отличается от подтверждённого штатного профиля.")
         return issues
 
     def journal(self, lesson):
@@ -123,10 +122,6 @@ class Inventory:
                     original = current.get(saved["row_id"])
                     if not original or not original["external_id"] or original["external_id"] != saved["external_id"]:
                         issues.append(f"Строка плана № {saved['position']}: внешний ключ не совпадает.")
-                    related_teachers = {l["external_teacher_id"] for l in self.lessons.values()
-                                        if l["plan_row_id"] == saved["row_id"] and l["external_teacher_id"]}
-                    if self.profile and related_teachers and self.profile["external_teacher_id"] not in related_teachers:
-                        issues.append(f"Строка плана № {saved['position']}: teacherID отличается от штатного профиля.")
                     target = {"suggestedModuleID": module["external_id"], "planRowID": original["external_id"] if original else None}
                     local = {k: saved[k] for k in ("topic", "description")}
                     source = {k: original[k] for k in ("topic", "description")} if original else None
@@ -272,9 +267,31 @@ class Inventory:
             if not module:
                 self.blocker("Перенос", "Назначение отсутствует."); continue
             lesson = self.lessons.get(move["lesson_id"])
-            issues = self.lesson_issues(module, lesson)
-            target = {"suggestedModuleID": module["external_id"], "raspRowID": lesson["rasp_row_id"] if lesson else None,
-                      "groupID": self.group_target(module, lesson["group_id"]) if lesson else None}
+            if READ_SOURCE == "edu" and (module["source_context"] or "").startswith("edu:"):
+                original = move["original"]
+                saved = self.conn.execute(
+                    """SELECT l.rasp_row_id,l.external_teacher_id,g.external_id AS group_external_id,
+                              p.external_id AS plan_external_id
+                       FROM lessons l JOIN groups g ON g.id=l.group_id JOIN plan_rows p ON p.id=l.plan_row_id
+                       JOIN assignments a ON a.module_id=l.module_id AND a.account_id=%s
+                       WHERE l.id=%s AND l.module_id=%s AND l.group_id=%s AND l.plan_row_id=%s
+                         AND l.source_context=%s AND g.source_context=l.source_context AND p.source_context=l.source_context
+                         AND (a.group_ids IS NULL OR l.group_id=ANY(a.group_ids))
+                         AND (a.lesson_ids IS NULL OR l.id=ANY(a.lesson_ids))""",
+                    (self.user["id"], move["lesson_id"], module["id"], original["group_id"],
+                     original["plan_row_id"], module["source_context"])
+                ).fetchone()
+                issues = [] if saved and saved["group_external_id"] and saved["plan_external_id"] and original["rasp_row_id"] else ["Исходное назначение переноса требует сверки."]
+                # An official publisher may replace the original row. Retain the
+                # approved identity and confirm the new row by its source keys.
+                target = {"suggestedModuleID": module["external_id"], "raspRowID": original["rasp_row_id"],
+                          "groupID": saved["group_external_id"] if saved else None,
+                          "planRowID": saved["plan_external_id"] if saved else None,
+                          "originalStart": original["starts_at"]}
+            else:
+                issues = self.lesson_issues(module, lesson)
+                target = {"suggestedModuleID": module["external_id"], "raspRowID": lesson["rasp_row_id"] if lesson else None,
+                          "groupID": self.group_target(module, lesson["group_id"]) if lesson else None}
             expected = {"start": move["proposed_start"].astimezone(MOSCOW), "end": move["proposed_end"].astimezone(MOSCOW), "room": move["proposed_room"]}
             source = {"start": lesson["starts_at"], "end": lesson["ends_at"], "room": lesson["room"]} if lesson else None
             self.add("move", move["id"], {"id": move["id"], "version": 1}, "Перенос · "+move["original"]["topic"], module["id"],

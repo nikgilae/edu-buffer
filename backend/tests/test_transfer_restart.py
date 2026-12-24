@@ -14,7 +14,7 @@ from uuid import uuid4
 import psycopg
 from psycopg.rows import dict_row
 
-from app.api.transfer import Binding, Prepare
+from app.api.transfer import Prepare
 from app.api.work import DraftChange
 from app.config import COOKIE_NAME, DATABASE_URL
 from app.domain.security import session_hash
@@ -42,7 +42,6 @@ class RestartTest(unittest.TestCase):
             rows=[drafts.editable("plan",row) for row in current["rows"]]
             rows[0]["topic"]="Проверка перезапуска API"
             drafts.change(conn,teacher,"plan","M1",DraftChange(revision=current["revision"],source_token=current["source_token"],rows=rows),submit=True)
-            service.bind(conn,owner,responsible,Binding(user_id="90002",teacher_id="10001",reason="Тест"))
             item=service.dashboard(conn,owner)["items"][0]
             job=service.prepare(conn,owner,responsible,Prepare(key=item["key"],token=item["token"]))
             row=job["rows"][0]

@@ -1,6 +1,10 @@
 import copy
+import os
 import unittest
+from concurrent.futures import ThreadPoolExecutor
 from datetime import date
+from threading import Event
+from unittest.mock import patch
 
 import psycopg
 from psycopg.rows import dict_row
@@ -8,9 +12,9 @@ from psycopg.rows import dict_row
 from app.config import DATABASE_URL
 from app.integrations.edu.normalize import calendar_events, normalize_journal, normalize_module
 from app.integrations.edu.reader import (
-    CALENDAR, CATALOG, JOURNAL, MODULE, SETTINGS, Context, EduReader, FixtureTransport, ReadError,
+    CALENDAR, CATALOG, JOURNAL, MODULE, SETTINGS, Context, EduReader, FixtureTransport, HttpTransport, ReadError,
 )
-from app.integrations.edu.sync import read_journal, refresh, refresh_state
+from app.integrations.edu.sync import lock_refresh, read_journal, refresh, refresh_state
 from app.storage.catalog import visible_lessons, visible_plan
 
 CONTEXT = Context("fixture", "1", "2026-2027")
@@ -36,6 +40,7 @@ class ControlledTransport(FixtureTransport):
 class ContractsTest(unittest.TestCase):
     def test_http_and_application_errors(self):
         for response, expected in [
+            ((401, {}), "session_expired"),
             ((403, {}), "forbidden"),
             ((500, {}), "http"),
             ((200, {"state": -2, "data": {}}), "application"),
@@ -109,6 +114,33 @@ class ContractsTest(unittest.TestCase):
         self.assertIsNone(lessons[0]["external_teacher_id"])
         self.assertEqual(len(issues), 1)
 
+    def test_group_schedule_resolves_only_unique_matching_row(self):
+        reader = EduReader(CONTEXT)
+        entry = reader.catalog()["list"][2]
+        module = normalize_module(entry, reader.module(str(entry["id"])), reader.versions(str(entry["id"])), {}, CONTEXT)
+        event = reader.calendar(PERIOD)["raspList"][-1]
+        sample = {"код": 20007, "кодГруппы": 30004, "кодПреподавателя": 10003,
+                  "датаНачала": event["start"], "датаОкончания": event["end"]}
+        lessons, issues = calendar_events({"raspList": [event]}, [module], CONTEXT, PERIOD,
+                                          {"30004": [sample]})
+        self.assertEqual(issues, [])
+        self.assertEqual((lessons[0]["rasp_row_id"], lessons[0]["external_teacher_id"]), ("20007", "10003"))
+        for rows in ([{**sample, "кодГруппы": 30005}], [{**sample, "кодПреподавателя": 10001}],
+                     [{**sample, "датаНачала": "2026-12-19T08:30:00"}], [sample, {**sample, "код": 20008}]):
+            lessons, issues = calendar_events({"raspList": [event]}, [module], CONTEXT, PERIOD,
+                                              {"30004": rows})
+            self.assertIsNone(lessons[0]["rasp_row_id"])
+            self.assertEqual(len(issues), 1)
+
+    def test_http_transport_rejects_unapproved_paths_before_network(self):
+        with patch.dict(os.environ, {"EDU_READ_SOURCE": "edu", "EDU_ACCESS_TOKEN": "fixture-test-token"}):
+            transport = HttpTransport()
+            with patch.object(transport.opener, "open") as opener:
+                for path in ("https://example.invalid/collect", "/api/tokenauth", "/api/Journals/Next/Values"):
+                    with self.assertRaises(ReadError):
+                        transport.get(path, {})
+                opener.assert_not_called()
+
     def test_group_filter_and_ambiguous_column(self):
         reader = EduReader(CONTEXT)
         data = reader.journal("20005")
@@ -138,6 +170,43 @@ class ContractsTest(unittest.TestCase):
         self.assertEqual(second.calendar(date(2027, 1, 1))["raspList"], [])
         self.assertEqual(transport.calls[0][1]["month"], 1)
         self.assertEqual(transport.calls[0][1]["year"], "2026-2027")
+
+
+class RefreshProgressTest(unittest.TestCase):
+    def test_running_refresh_reports_progress_and_keeps_snapshot_readable(self):
+        entered = Event()
+        proceed = Event()
+
+        class PausedReader(EduReader):
+            def module(self, module_id):
+                entered.set()
+                if not proceed.wait(10):
+                    raise ReadError("network", "Test timeout")
+                return super().module(module_id)
+
+        def run_refresh():
+            with psycopg.connect(DATABASE_URL, row_factory=dict_row) as conn:
+                with conn.transaction(force_rollback=True):
+                    return refresh(conn, PERIOD, reader=PausedReader(CONTEXT))
+
+        with ThreadPoolExecutor(max_workers=1) as executor:
+            future = executor.submit(run_refresh)
+            try:
+                self.assertTrue(entered.wait(5))
+                with psycopg.connect(DATABASE_URL, row_factory=dict_row) as conn:
+                    state = refresh_state(conn, CONTEXT.key, PERIOD)
+                    self.assertEqual(state["progress"]["phase"], "modules")
+                    self.assertEqual(state["progress"]["total"], 3)
+                    self.assertEqual(state["status"], "ok")
+                    self.assertTrue(conn.execute("SELECT pg_try_advisory_xact_lock_shared(hashtextextended(%s,0)) AS acquired", (CONTEXT.key,)).fetchone()["acquired"])
+                    with self.assertRaises(ReadError) as caught:
+                        lock_refresh(conn, CONTEXT.key, wait=False)
+                    self.assertEqual(caught.exception.code, "busy")
+            finally:
+                proceed.set()
+            self.assertEqual(future.result(timeout=10)["status"], "ok")
+        with psycopg.connect(DATABASE_URL, row_factory=dict_row) as conn:
+            self.assertIsNone(refresh_state(conn, CONTEXT.key, PERIOD)["progress"])
 
 
 class PersistenceTest(unittest.TestCase):
@@ -176,6 +245,7 @@ class PersistenceTest(unittest.TestCase):
     def test_failed_refresh_preserves_success_timestamp_and_data(self):
         original = refresh_state(self.conn, CONTEXT.key, PERIOD)
         for response, expected in [
+            ((401, {}), "session_expired"),
             ((403, {}), "forbidden"),
             ((200, {"state": -1, "data": {"raspList": []}}), "application"),
             (ReadError("network", "Сетевая ошибка"), "network"),
@@ -224,6 +294,27 @@ class PersistenceTest(unittest.TestCase):
         self.assertEqual(result["status"], "review")
         self.assertEqual(transport.calls, [])
         self.assertIsNone(result["data"])
+
+    def test_refined_calendar_row_preserves_local_lesson_and_assignment(self):
+        previous = next(l for l in visible_lessons(self.conn, self.responsible) if l["review_reason"])
+        self.conn.execute("""INSERT INTO assignments(account_id,module_id,lesson_ids)
+                           SELECT id,%s,%s FROM accounts WHERE login='teacher.demo'""",
+                          (previous["module_id"], [previous["id"]]))
+        data = EduReader(CONTEXT).calendar(PERIOD)
+        event = data["raspList"][-1]
+        event["info"]["groups"] = event["info"]["groups"][:1]
+        event["info"]["teachers"] = event["info"]["teachers"][:1]
+        reader = EduReader(CONTEXT, ControlledTransport({CALENDAR: (200, {"state": 1, "data": data})}))
+        for _ in range(2):
+            state = refresh(self.conn, PERIOD, reader=reader)
+            self.assertEqual(state["status"], "ok")
+            current = self.lesson(previous["id"])
+            self.assertEqual(current["rasp_row_id"], "20007")
+            stored = self.conn.execute("SELECT external_key FROM lessons WHERE id=%s", (previous["id"],)).fetchone()
+            self.assertEqual(stored["external_key"], "row:20007:group:30004")
+            self.assertIsNone(current["review_reason"])
+            assignment = self.conn.execute("SELECT lesson_ids FROM assignments WHERE module_id=%s", (previous["module_id"],)).fetchone()
+            self.assertEqual(assignment["lesson_ids"], [previous["id"]])
 
 
 if __name__ == "__main__":

@@ -6,7 +6,7 @@ from app.api.dependencies import Db, User
 from app.config import DEMO_NOW, display_now
 from app.domain.calendar import Mode, View, date_bounds
 from app.storage.catalog import module_catalog, visible_lessons, visible_plan, visible_modules
-from app.integrations.edu.sync import read_journal, refresh_state, refresh
+from app.integrations.edu.sync import lock_refresh, read_journal, refresh_state, refresh
 from app.integrations.edu.reader import Context, context_for
 
 router = APIRouter(tags=["learning"])
@@ -93,7 +93,7 @@ def schedule(
             if state["status"] == "not_loaded" and context_for(period, kind).key == context:
                 # Load a previously unseen month only in an already authorized
                 # source context; failed attempts are retried by the responsible role.
-                conn.execute("SELECT pg_advisory_xact_lock(hashtextextended(%s, 0))", (context,))
+                lock_refresh(conn, context)
                 state = refresh_state(conn, context, period)
                 if state["status"] == "not_loaded":
                     state = refresh(conn, period, kind)

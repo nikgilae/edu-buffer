@@ -1,6 +1,8 @@
+import os
 import unittest
 from datetime import date
 from io import BytesIO
+from unittest.mock import patch
 from uuid import uuid4
 from zipfile import ZipFile
 
@@ -33,6 +35,14 @@ def pdf_document():
     for offset in offsets:
         content += f"{offset:010d} 00000 n \n".encode()
     return content + f"trailer\n<< /Size 5 /Root 1 0 R >>\nstartxref\n{start}\n%%EOF\n".encode()
+
+
+class FileProcessSecurityTest(unittest.TestCase):
+    def test_pdf_parser_does_not_inherit_edu_credentials(self):
+        with patch.dict(os.environ, {"EDU_ACCESS_TOKEN": "fixture-test-token", "DATABASE_URL": "fixture-test-db"}):
+            with patch.object(files.subprocess, "run", wraps=files.subprocess.run) as run:
+                self.assertEqual(files.validate_file("test.pdf", pdf_document())["mime"], files.MIMES["pdf"])
+                self.assertEqual(set(run.call_args.kwargs["env"]), {"PATH", "LC_ALL"})
 
 
 class MaterialsTest(unittest.TestCase):

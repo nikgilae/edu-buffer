@@ -1,6 +1,6 @@
 import { test as base, expect } from "@playwright/test";
 import { readFileSync, mkdirSync } from "node:fs";
-import { randomBytes, randomUUID } from "node:crypto";
+import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import { resolve } from "node:path";
 
@@ -79,11 +79,10 @@ async function openTransfer(pilot){
   const {responsible,username}=pilot;
   await responsible.goto("/transfer");
   await responsible.locator("[data-transfer-account='"+username+"']").click();
-  await responsible.getByLabel("Штатный userID",{exact:true}).fill("90001");
-  await responsible.getByLabel("Штатный teacherID",{exact:true}).selectOption("10001");
-  await responsible.getByLabel("Основание сопоставления").fill("Вымышленный профиль для репетиции");
-  await button(responsible,"Подтвердить профиль").click();
-  await expect(responsible.getByText("Сопоставлено",{exact:true})).toBeVisible();
+  await expect(responsible.getByRole("heading",{name:"Назначение для передачи"})).toBeVisible();
+  await expect(responsible.getByText("Назначение доступно",{exact:true})).toBeVisible();
+  await expect(responsible.getByLabel("Штатный userID",{exact:true})).toHaveCount(0);
+  await expect(responsible.getByLabel("Штатный teacherID",{exact:true})).toHaveCount(0);
   return responsible.url().split("/").at(-1);
 }
 async function prepare(page,kind){
@@ -124,7 +123,7 @@ test("AC-09 · успех, тайм-аут, конфликт, частичное
   await button(line(plan,"P3"),"Решение по строке").click();
   await line(plan,"P3").getByLabel("Решение P3").selectOption("accept_source");
   await line(plan,"P3").getByLabel("Основание решения").fill("Ответственный принял внешнюю редакцию");
-  await line(plan,"P3").getByLabel("Внешний ID или доказательство сверки").fill("DEMO-71003");
+  await line(plan,"P3").getByLabel("Доказательство проверки в Edu").fill("DEMO-71003");
   await screen(responsible,"conflict-1440");
   await button(line(plan,"P3"),"Зафиксировать решение").click();
   await expect(line(plan,"P3").getByText("Ручное подтверждение",{exact:true})).toBeVisible();
@@ -182,12 +181,13 @@ test("FR-13 · КМ перед оценками, ручной документ �
   await expect(docCard.getByText("Требуется ручной перенос",{exact:true})).toBeVisible();
   await button(docCard,"Решение по строке").click();
   await docCard.getByLabel("Основание решения").fill("Репетиция ручного переноса");
-  await docCard.getByLabel("Внешний ID или доказательство сверки").fill("DEMO-DOCUMENT");
+  await docCard.getByLabel("Идентификатор документа в Edu").fill("DEMO-DOCUMENT");
+  await docCard.getByLabel("SHA-256 скачанной копии").fill(createHash("sha256").update(pdf).digest("hex"));
   await button(docCard,"Зафиксировать решение").click();
   await expect(docCard.getByText("Ручное подтверждение",{exact:true})).toBeVisible();
   await button(syllabusCard,"Решение по строке").click();
   await syllabusCard.getByLabel("Основание решения").fill("Репетиция сверки силлабуса");
-  await syllabusCard.getByLabel("Внешний ID или доказательство сверки").fill("DEMO-SYLLABUS");
+  await syllabusCard.getByLabel("Доказательство проверки в Edu").fill("DEMO-SYLLABUS");
   await button(syllabusCard,"Зафиксировать решение").click();
   await expect(syllabusCard.getByText("Завершено",{exact:true})).toBeVisible();
   await expect(responsible.getByText("Осталось: 0",{exact:true})).toBeVisible();

@@ -2,7 +2,9 @@
 
 import hashlib
 import json
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import date
+from threading import Lock
 
 from psycopg import Connection, sql
 from psycopg.types.json import Jsonb
@@ -10,6 +12,40 @@ from psycopg.types.json import Jsonb
 from app.config import ROOT
 from app.integrations.edu.normalize import calendar_events, index_by, normalize_journal, normalize_module, records, text
 from app.integrations.edu.reader import Context, EduReader, ReadError, context_for
+
+_progress = {}
+_progress_lock = Lock()
+MAX_READ_WORKERS = 4
+
+
+def update_progress(context, period, phase, completed=0, total=0):
+    with _progress_lock:
+        _progress[context] = {"period": period, "phase": phase, "completed": completed, "total": total}
+
+
+def lock_refresh(conn, context, wait=True):
+    # A separate lock serializes incoming snapshots without blocking work on the
+    # previous successful snapshot while Edu requests are in progress.
+    key = f"edu-refresh:{context}"
+    if wait:
+        conn.execute("SELECT pg_advisory_xact_lock(hashtextextended(%s, 0))", (key,))
+    elif not conn.execute("SELECT pg_try_advisory_xact_lock(hashtextextended(%s, 0)) AS acquired", (key,)).fetchone()["acquired"]:
+        raise ReadError("busy", "Обновление данных Edu уже выполняется")
+
+
+def parallel_reads(items, fetch, on_completed):
+    results = {}
+    with ThreadPoolExecutor(max_workers=MAX_READ_WORKERS) as executor:
+        futures = {executor.submit(fetch, item): item for item in items}
+        try:
+            for future in as_completed(futures):
+                results[futures[future]] = future.result()
+                on_completed(len(results))
+        except Exception:
+            for future in futures:
+                future.cancel()
+            raise
+    return results
 
 
 def fixture_bindings(context: Context) -> dict:
@@ -50,7 +86,7 @@ def store_object(conn: Connection, table: str, row: dict, identity_column: str, 
 
 
 def refresh_state(conn: Connection, context: str, period: date) -> dict:
-    return conn.execute(
+    state = conn.execute(
         """SELECT source_context, period, status, last_success_at, last_attempt_at,
                   error_code, error_message, settings, issues
            FROM edu_refreshes WHERE source_context = %s AND period = %s""",
@@ -60,6 +96,33 @@ def refresh_state(conn: Connection, context: str, period: date) -> dict:
         "last_success_at": None, "last_attempt_at": None, "error_code": None,
         "error_message": None, "settings": None, "issues": [],
     }
+    with _progress_lock:
+        progress = _progress.get(context)
+        return {**state, "progress": dict(progress) if progress else None}
+
+
+def lesson_local_id(conn, context, period, lesson, module_id, plan_id, group_id, bindings):
+    existing = conn.execute(
+        "SELECT id FROM lessons WHERE source_context=%s AND external_key=%s",
+        (context.key, lesson["external_key"]),
+    ).fetchone()
+    if existing:
+        return existing["id"]
+    if lesson["rasp_row_id"]:
+        # A previously ambiguous group event can be refined in place only when
+        # all previously known keys and the time interval still agree.
+        predecessors = conn.execute(
+            """SELECT id FROM lessons WHERE source_context=%s AND source_period=%s AND module_id=%s
+               AND group_id=%s AND plan_row_id=%s AND rasp_row_ids=%s AND rasp_row_id IS NULL
+               AND starts_at=%s AND ends_at=%s AND external_key LIKE 'review:%%'""",
+            (context.key, period, module_id, group_id, plan_id, lesson["rasp_row_ids"],
+             lesson["starts_at"], lesson["ends_at"]),
+        ).fetchall()
+        if len(predecessors) == 1:
+            lid = predecessors[0]["id"]
+            conn.execute("UPDATE lessons SET external_key=%s WHERE id=%s", (lesson["external_key"], lid))
+            return lid
+    return local_id(context, "lesson", lesson["external_key"], bindings)
 
 
 def _store_snapshot(conn, context, period, modules, lessons, issues, settings):
@@ -106,7 +169,7 @@ def _store_snapshot(conn, context, period, modules, lessons, issues, settings):
         }, "external_id", group_id in bindings.get("group", {}))
         conn.execute("INSERT INTO module_groups(module_id, group_id) VALUES (%s, %s) ON CONFLICT DO NOTHING", (mid, gid))
         external = lesson["external_key"]
-        lid = local_id(context, "lesson", external, bindings)
+        lid = lesson_local_id(conn, context, period, lesson, mid, pid, gid, bindings)
         teacher_id = local_id(context, "teacher", lesson["external_teacher_id"], bindings) if lesson["external_teacher_id"] else f"review-{lid}"
         store_object(conn, "lessons", {
             "id": lid, "module_id": mid, "group_id": gid, "plan_row_id": pid,
@@ -118,11 +181,25 @@ def _store_snapshot(conn, context, period, modules, lessons, issues, settings):
             "calendar_active": True, "review_reason": lesson["review_reason"], "synced_at": now,
         }, "external_key", external in bindings.get("lesson", {}))
     missing = conn.execute(
-        """SELECT external_key, module_id FROM lessons WHERE source_context = %s
-           AND source_period = %s AND NOT calendar_active""", (context.key, period)
+        """SELECT old.external_key, old.module_id,
+                  EXISTS (SELECT 1 FROM lessons current WHERE current.calendar_active AND current.rasp_row_id IS NOT NULL
+                          AND old.rasp_row_id IS NULL AND current.source_context=old.source_context
+                          AND current.source_period=old.source_period AND current.module_id=old.module_id
+                          AND current.group_id=old.group_id AND current.plan_row_id=old.plan_row_id
+                          AND current.starts_at=old.starts_at AND current.ends_at=old.ends_at
+                          AND current.rasp_row_ids=old.rasp_row_ids) AS resolved,
+                  (EXISTS (SELECT 1 FROM assignments a WHERE old.id = ANY(a.lesson_ids))
+                   OR EXISTS (SELECT 1 FROM work_drafts d WHERE d.lesson_id=old.id)
+                   OR EXISTS (SELECT 1 FROM move_requests m WHERE m.lesson_id=old.id)
+                   OR EXISTS (SELECT 1 FROM edu_journals j WHERE j.lesson_id=old.id)) AS referenced
+           FROM lessons old WHERE old.source_context=%s AND old.source_period=%s AND NOT old.calendar_active""",
+        (context.key, period),
     ).fetchall()
-    issues += [{"module_id": item["module_id"], "reason": "Ранее сохранённая строка отсутствует в новой выдаче",
-                "external_key": item["external_key"]} for item in missing]
+    for item in missing:
+        if item["resolved"] and not item["referenced"]:
+            continue
+        reason = "Ранее неоднозначная строка уточнена. Требуется сверка локальных данных" if item["resolved"] else "Ранее сохранённая строка отсутствует в новой выдаче"
+        issues.append({"module_id": item["module_id"], "reason": reason, "external_key": item["external_key"]})
     conn.execute(
         """INSERT INTO edu_refreshes(source_context, period, status, last_success_at, last_attempt_at, settings, issues)
            VALUES (%s, %s, 'ok', %s, %s, %s, %s)
@@ -134,11 +211,13 @@ def _store_snapshot(conn, context, period, modules, lessons, issues, settings):
     )
 
 
-def refresh(conn: Connection, period: date, kind: str | None = None, reader: EduReader | None = None):
+def refresh(conn: Connection, period: date, kind: str | None = None, reader: EduReader | None = None, wait=True):
     period = period.replace(day=1)
     context = reader.context if reader is not None else context_for(period, kind)
     # Serialize across months of this academic context: module plan and catalog are shared.
-    conn.execute("SELECT pg_advisory_xact_lock(hashtextextended(%s, 0))", (context.key,))
+    lock_refresh(conn, context.key, wait)
+    parallel = reader is None and context.kind == "edu"
+    update_progress(context.key, period, "settings")
     try:
         with conn.transaction():
             reader = reader or EduReader(context)
@@ -150,9 +229,44 @@ def refresh(conn: Connection, period: date, kind: str | None = None, reader: Edu
             types = {identifier: text(item.get("label"), f"Тип встречи {identifier}") for identifier, item in
                      index_by(records(reader.types(), "lessonsTypes"), "id").items()}
             catalog = index_by(records(reader.catalog(), "list"), "id")
-            modules = [normalize_module(entry, reader.module(identifier), reader.versions(identifier), types, context)
-                       for identifier, entry in catalog.items()]
-            lessons, issues = calendar_events(reader.calendar(period), modules, context, period)
+            update_progress(context.key, period, "modules", 0, len(catalog))
+
+            def read_module(identifier):
+                module_reader = EduReader(context) if parallel else reader
+                return normalize_module(catalog[identifier], module_reader.module(identifier),
+                                        module_reader.versions(identifier), types, context)
+
+            if parallel:
+                by_id = parallel_reads(catalog, read_module,
+                                       lambda count: update_progress(context.key, period, "modules", count, len(catalog)))
+                modules = [by_id[identifier] for identifier in catalog]
+            else:
+                modules = []
+                for identifier in catalog:
+                    modules.append(read_module(identifier))
+                    update_progress(context.key, period, "modules", len(modules), len(catalog))
+            update_progress(context.key, period, "calendar")
+            calendar = reader.calendar(period)
+            lessons, issues = calendar_events(calendar, modules, context, period)
+            if parallel:
+                groups = sorted({lesson["group_external_id"] for lesson in lessons
+                                 if not lesson["rasp_row_id"] or not lesson["external_teacher_id"]})
+                update_progress(context.key, period, "groups", 0, len(groups))
+
+                def read_group(group_id):
+                    try:
+                        return records(EduReader(context).group_schedule(group_id), "rasp"), None
+                    except ReadError as error:
+                        return None, error.code
+
+                group_results = parallel_reads(groups, read_group,
+                                               lambda count: update_progress(context.key, period, "groups", count, len(groups)))
+                schedules = {group_id: rows for group_id, (rows, error) in group_results.items() if error is None}
+                lessons, issues = calendar_events(calendar, modules, context, period, schedules)
+                issues.extend({"group_external_id": group_id, "reason": "Не удалось уточнить расписание группы", "error_code": error}
+                              for group_id, (_, error) in group_results.items() if error)
+            update_progress(context.key, period, "saving")
+            conn.execute("SELECT pg_advisory_xact_lock(hashtextextended(%s, 0))", (context.key,))
             _store_snapshot(conn, context, period, modules, lessons, issues, settings)
     except ReadError as error:
         conn.execute(
@@ -162,6 +276,9 @@ def refresh(conn: Connection, period: date, kind: str | None = None, reader: Edu
                last_attempt_at=now(), error_code=EXCLUDED.error_code, error_message=EXCLUDED.error_message""",
             (context.key, period, error.code, error.message),
         )
+    finally:
+        with _progress_lock:
+            _progress.pop(context.key, None)
     return refresh_state(conn, context.key, period)
 
 

@@ -14,12 +14,6 @@ class Input(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
 
-class Binding(Input):
-    user_id: str = Field(pattern=r"^[0-9]{1,30}$")
-    teacher_id: str = Field(pattern=r"^[0-9]{1,30}$")
-    reason: str = Field(min_length=1, max_length=2000)
-
-
 class Prepare(Input):
     key: str = Field(min_length=1, max_length=400)
     token: str = Field(pattern=r"^[a-f0-9]{64}$")
@@ -34,6 +28,7 @@ class Resolve(Input):
     decision: Literal["retry_local", "manual_transfer", "accept_source"]
     reason: str = Field(min_length=1, max_length=2000)
     reference: str = Field(default="", max_length=500)
+    downloaded_sha256: str | None = Field(default=None, pattern=r"^[a-fA-F0-9]{64}$")
 
 
 class Close(Input):
@@ -43,7 +38,7 @@ class Close(Input):
 @router.get("/accounts")
 def accounts(conn: Db, user: Responsible):
     return conn.execute(
-        """SELECT a.id,a.login,a.display_name,a.revoked_at,a.expires_at,p.closed_at,p.external_teacher_id,
+        """SELECT a.id,a.login,a.display_name,a.revoked_at,a.expires_at,p.closed_at,p.confirmed_at AS started_at,
            array(SELECT m.name FROM assignments ass JOIN modules m ON m.id=ass.module_id WHERE ass.account_id=a.id) AS modules
            FROM accounts a LEFT JOIN transfer_profiles p ON p.account_id=a.id
            WHERE a.role='teacher' ORDER BY a.created_at DESC"""
@@ -53,11 +48,6 @@ def accounts(conn: Db, user: Responsible):
 @router.get("/accounts/{account_id}")
 def dashboard(account_id: UUID, conn: Db, user: Responsible, reload_source: bool = False):
     return service.dashboard(conn, account_id, reload_source)
-
-
-@router.put("/accounts/{account_id}/profile")
-def bind(account_id: UUID, form: Binding, conn: Db, user: Responsible):
-    return service.bind(conn, account_id, user, form)
 
 
 @router.post("/accounts/{account_id}/jobs")

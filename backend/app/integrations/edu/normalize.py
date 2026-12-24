@@ -104,10 +104,28 @@ def normalize_module(entry, detail, versions, types, context):
     }
 
 
-def calendar_events(data, modules, context, period):
+def confirmed_schedule_row(schedule, group_id, row_ids, teacher_ids, start, end):
+    """Use an independent group schedule only when it proves one row and teacher."""
+    candidates = set()
+    for row in schedule:
+        row_id = str(row.get("код"))
+        teacher_id = str(row.get("кодПреподавателя"))
+        if row_id not in row_ids or teacher_id not in teacher_ids or str(row.get("кодГруппы")) != group_id:
+            continue
+        try:
+            same_time = when(row.get("датаНачала")) == start and when(row.get("датаОкончания")) == end
+        except ReadError:
+            continue
+        if same_time:
+            candidates.add((row_id, teacher_id))
+    return next(iter(candidates)) if len(candidates) == 1 else None
+
+
+def calendar_events(data, modules, context, period, group_schedules=None):
     """Return one local lesson per resolvable group; preserve ambiguous row candidates."""
     lessons, issues = [], []
     module_map = {module["external_id"]: module for module in modules}
+    group_schedules = group_schedules or {}
     seen = set()
     for event in records(data, "raspList"):
         info = event.get("info")
@@ -119,10 +137,14 @@ def calendar_events(data, modules, context, period):
         plan_id = maybe_key(info.get("moduleDisID"))
         if module_id is None:
             continue
-        if module_id not in module_map or plan_id not in {
+        if module_id not in module_map:
+            issues.append({"module_external_id": module_id, "reason": "Модуль отсутствует в разрешённом каталоге Edu"})
+            continue
+        if plan_id not in {
             row["external_id"] for row in module_map[module_id]["plan"]
         }:
-            issues.append({"module_external_id": module_id, "reason": "Строка календаря не сопоставлена с модулем и темпланом"})
+            issues.append({"module_external_id": module_id, "plan_external_id": plan_id,
+                           "reason": "Строка плана календаря отсутствует в карточке модуля"})
             continue
         if key(info.get("educationSpaceID")) != context.space:
             issues.append({"module_external_id": module_id, "reason": "Другое образовательное пространство"})
@@ -170,6 +192,15 @@ def calendar_events(data, modules, context, period):
                 teachers_by_id[key(teacher.get("teacherID"))] = text(teacher.get("fullName") or teacher.get("name"))
             if not teachers_by_id and selected and str(info.get("raspItemID")) == selected and str(info.get("teacherID")) in teacher_ids:
                 teachers_by_id[key(info["teacherID"])] = text(info.get("teacherFullName") or info.get("teacherName"))
+            if (selected is None or len(teachers_by_id) != 1) and group_id in group_schedules:
+                confirmed = confirmed_schedule_row(group_schedules[group_id], group_id, candidates or row_ids,
+                                                   teacher_ids, start, end)
+                if confirmed:
+                    confirmed_row, confirmed_teacher = confirmed
+                    if not teachers_by_id or confirmed_teacher in teachers_by_id:
+                        selected = confirmed_row
+                        teachers_by_id = {confirmed_teacher: next((text(item.get("fullName") or item.get("name"))
+                                          for item in teacher_entries if str(item.get("teacherID")) == confirmed_teacher), "")}
             teacher_id = next(iter(teachers_by_id)) if len(teachers_by_id) == 1 else None
             reason = None
             if selected is None:

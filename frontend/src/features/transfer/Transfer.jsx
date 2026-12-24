@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { ArrowRight, CheckCircle2, RefreshCw, ShieldCheck } from "lucide-react";
+import { ArrowRight, CheckCircle2, RefreshCw } from "lucide-react";
 import { api, useQuery } from "../../shared/api";
 import { BackLink, Empty, PageHeading, QueryState, Status } from "../../shared/ui";
 import { expiresLabel } from "../../shared/dates";
@@ -10,7 +10,7 @@ const statuses = {
   pending:["Готово к передаче","neutral"], manual_required:["Требуется ручной перенос","warning"],
   failed:["Ошибка · можно повторить","warning"], unknown:["Исход неизвестен","warning"],
   review:["Ручная сверка","warning"], conflict:["Конфликт","warning"],
-  simulated:["Подтверждено имитатором","success"], manual:["Ручное подтверждение","success"],
+  confirmed:["Подтверждено Edu","success"], simulated:["Подтверждено имитатором","success"], manual:["Ручное подтверждение","success"],
   obsolete:["Заменено новой версией","neutral"],
 };
 const modes = [
@@ -18,7 +18,7 @@ const modes = [
   ["timeout_unapplied","Тайм-аут без записи"],["timeout_unknown","Результат недоступен"],
   ["partial","Частичное принятие"],["conflict","Конфликт версий"],
 ];
-const done = row => ["simulated","manual"].includes(row.status);
+const done = row => ["confirmed","simulated","manual"].includes(row.status);
 const sendable = row => ["pending","failed"].includes(row.status);
 const needsDecision = row => ["manual_required","conflict","review","failed"].includes(row.status);
 const rowStatus = row => <Status variant={statuses[row.status][1]}>{statuses[row.status][0]}</Status>;
@@ -49,32 +49,24 @@ function Comparison({source,expected,observed,showObserved=false}) {
 }
 
 function TargetKeys({target}) {
-  return <div className="transfer-keys">{Object.entries(target).filter(([k])=>k!=="context").map(([k,v])=><span key={k}>{k}: <strong>{Array.isArray(v)?v.join(", "):v??"требуется сверка"}</strong></span>)}</div>;
+  return <details><summary>Технические ключи назначения</summary><div className="transfer-keys">{Object.entries(target).filter(([k])=>k!=="context").map(([k,v])=><span key={k}>{k}: <strong>{Array.isArray(v)?v.join(", "):v??"требуется сверка"}</strong></span>)}</div></details>;
 }
 
 export function TransferIndex() {
   const query=useQuery(root);
-  return <div className="page"><PageHeading eyebrow="Школа Икс / Ответственный" title="Сверка и перенос" description="Переход временных преподавателей к штатному доступу Edu."/>
-    <QueryState query={query}>{accounts=>accounts.length?<div className="material-stack">{accounts.map(a=><Link className="panel material-card received-row" to={"/transfer/"+a.id} key={a.id} data-transfer-account={a.login}><div><strong>{a.display_name}</strong><p>{a.login} · {a.modules.join(", ")}</p></div><Status variant={a.closed_at?"success":"neutral"}>{a.closed_at?"Переход завершён":a.external_teacher_id?"Сверка начата":"Ожидает сверки"}</Status><ArrowRight size={18}/></Link>)}</div>:<Empty title="Нет временных преподавателей"/>}</QueryState>
+  return <div className="page"><PageHeading eyebrow="Школа Икс / Ответственный" title="Сверка и перенос" description="Проверка и передача результатов работы приглашённых преподавателей в Edu."/>
+    <QueryState query={query}>{accounts=>accounts.length?<div className="material-stack">{accounts.map(a=><Link className="panel material-card received-row" to={"/transfer/"+a.id} key={a.id} data-transfer-account={a.login}><div><strong>{a.display_name}</strong><p>{a.login} · {a.modules.join(", ")}</p></div><Status variant={a.closed_at?"success":"neutral"}>{a.closed_at?"Переход завершён":a.started_at?"Сверка начата":"Ожидает сверки"}</Status><ArrowRight size={18}/></Link>)}</div>:<Empty title="Нет временных преподавателей"/>}</QueryState>
   </div>;
 }
 
-function ProfileForm({data,run,busy}) {
-  const binding=data.profile;
-  const [form,setForm]=useState({user_id:binding?.external_user_id||"",teacher_id:binding?.external_teacher_id||"",reason:binding?.reason||""});
-  const [show,setShow]=useState(!binding);
-  const change=(key,value)=>setForm(old=>({...old,[key]:value}));
+function AssignmentContext({data}) {
   return <section className="panel material-form">
-    <div className="section-heading"><h2>Привязка штатного профиля</h2>{binding&&<Status variant="success">Сопоставлено</Status>}</div>
-    <div className="transfer-keys">{data.options.modules.map(m=><span key={m.id}>{m.name} · suggestedModuleID <strong>{m.external_id||"не определён"}</strong> · {m.context}</span>)}</div>
-    {binding&&<div className="transfer-compare"><div><small>userID</small><p>{binding.external_user_id}</p></div><div><small>teacherID</small><p>{binding.external_teacher_id}</p></div></div>}
-    {!data.profile?.closed_at&&(show?<form className="material-stack" onSubmit={async e=>{e.preventDefault();if(await run("/profile","PUT",form))setShow(false);}}>
-      <div className="form-grid"><label>Штатный userID<input inputMode="numeric" pattern="[0-9]+" required value={form.user_id} onChange={e=>change("user_id",e.target.value)}/></label>
-        <label>Штатный teacherID<select aria-label="Штатный teacherID" required value={form.teacher_id} onChange={e=>change("teacher_id",e.target.value)}><option value="">Выберите ID из расписания</option>{data.options.teachers.map(id=><option key={id} value={id}>{id}</option>)}</select></label></div>
-      <label>Основание сопоставления<textarea required value={form.reason} maxLength={2000} rows={2} onChange={e=>change("reason",e.target.value)} placeholder="Как проверена принадлежность штатного профиля"/></label>
-      <p className="small-muted">В деморежиме укажите вымышленные ID. Ответственный подтверждает связь userID и teacherID по назначению.</p>
-      <div className="form-actions"><button className="button primary" disabled={busy}><ShieldCheck size={17}/>Подтвердить профиль</button></div>
-    </form>:<div className="form-actions"><button className="button secondary" onClick={()=>setShow(true)}>Изменить привязку</button></div>)}
+    <div className="section-heading"><h2>Назначение для передачи</h2><Status variant={data.scope_ready?"success":"warning"}>{data.scope_ready?"Назначение доступно":"Требуется сверка"}</Status></div>
+    {data.options.modules.map(m=><div key={m.id} className="history-entry">
+      <strong>{m.name}</strong>
+      <p>{m.groups.map(g=>g.name).join(", ")} · Занятий: {m.lesson_count}</p>
+    </div>)}
+    <p className="small-muted">Преподаватель работает под временной учёткой Буфера. Ответственный проверяет переданные результаты по назначению и использует общую учётку Edu для переноса.</p>
   </section>;
 }
 
@@ -83,18 +75,27 @@ function ModeSelector({value,onChange,label,disabled}) {
 }
 
 function Resolution({row,job,run,busy,allowRetry}) {
-  const [decision,setDecision]=useState(row.status==="conflict"&&allowRetry?"retry_local":"manual_transfer");
+  const [decision,setDecision]=useState(["conflict","review"].includes(row.status)&&allowRetry?"retry_local":"manual_transfer");
   const [reason,setReason]=useState(""), [reference,setReference]=useState("");
+  const [downloadedSha,setDownloadedSha]=useState("");
+  const documentProof=job.kind==="document"&&decision!=="retry_local";
   const endpoint="/jobs/"+job.id+"/rows/"+row.id+"/resolve";
-  return <form className="transfer-resolution material-stack" onSubmit={e=>{e.preventDefault();run(endpoint,"POST",{decision,reason,reference});}}>
+  return <form className="transfer-resolution material-stack" onSubmit={e=>{
+    e.preventDefault();
+    run(endpoint,"POST",{decision,reason,reference,...(documentProof?{downloaded_sha256:downloadedSha.trim()}: {})});
+  }}>
     <label>Решение<select aria-label={"Решение "+row.row_key} value={decision} onChange={e=>setDecision(e.target.value)}>
-      {row.status==="conflict"&&allowRetry&&<option value="retry_local">Выбрать локальное значение, затем повторить</option>}
+      {["conflict","review"].includes(row.status)&&allowRetry&&<option value="retry_local">Выбрать локальное значение, затем повторить</option>}
       <option value="manual_transfer">Подтвердить ручной перенос / сверку</option>
       {row.status==="conflict"&&<option value="accept_source">Принять внешнее значение</option>}
     </select></label>
     <label>Основание решения<textarea required rows={2} maxLength={2000} value={reason} onChange={e=>setReason(e.target.value)}/></label>
-    {decision!=="retry_local"&&<label>Внешний ID или доказательство сверки<input required maxLength={500} value={reference} onChange={e=>setReference(e.target.value)} placeholder="ID записи, результат контрольной проверки"/></label>}
-    <button className="button primary" disabled={busy||!reason.trim()||decision!=="retry_local"&&!reference.trim()}>Зафиксировать решение</button>
+    {decision!=="retry_local"&&<label>{documentProof?"Идентификатор документа в Edu":"Доказательство проверки в Edu"}<input required maxLength={500} value={reference} onChange={e=>setReference(e.target.value)} placeholder={documentProof?"ID размещённого документа":"Результат контрольной проверки"}/></label>}
+    {job.kind==="syllabus"&&<p className="small-muted">Сверьте карточку силлабуса в Edu, темплан, КМ и материалы. Полная структурированная редакция сохраняется в Буфере.</p>}
+    {job.kind==="move"&&<p className="small-muted">После публикации уполномоченным сотрудником Edu подтвердите результат. Буфер проверит новое время и аудиторию по расписанию.</p>}
+    {documentProof&&<><label>SHA-256 скачанной копии<input required maxLength={64} value={downloadedSha} onChange={e=>setDownloadedSha(e.target.value)} placeholder="64 шестнадцатеричных символа"/></label>
+      <p className="small-muted">Скачайте размещённый документ и укажите контрольную сумму копии. В штатном режиме Буфер также проверит файл непосредственно в Edu.</p></>}
+    <button className="button primary" disabled={busy||!reason.trim()||decision!=="retry_local"&&!reference.trim()||documentProof&&!/^[a-f\d]{64}$/i.test(downloadedSha.trim())}>Зафиксировать решение</button>
   </form>;
 }
 
@@ -110,34 +111,38 @@ function JobRow({row,label,job,run,busy,canSend,canResolve,previous}) {
       <ModeSelector label={"Режим имитатора "+row.row_key} value={mode} onChange={setMode} disabled={busy||!canSend}/>
       <button className="button primary" disabled={busy||!canSend} onClick={()=>run("/jobs/"+job.id+"/send","POST",{mode,row_ids:[row.id]})}>{row.status==="failed"?"Повторить строку":"Передать строку"}</button>
     </div>}
+    {!previous&&job.method==="edu"&&sendable(row)&&<button className="button primary" disabled={busy||!canSend} onClick={()=>run("/jobs/"+job.id+"/send","POST",{mode:"success",row_ids:[row.id]})}>Передать строку в Edu</button>}
     {row.status==="unknown"&&<button className="button secondary" disabled={busy} onClick={()=>run("/jobs/"+job.id+"/verify","POST")}><RefreshCw size={17}/>Проверить результат</button>}
-    {needsDecision(row)&&canResolve&&(!previous||["review","conflict"].includes(row.status))&&<><button className="button secondary" onClick={()=>setExpanded(!expanded)} aria-expanded={expanded}>Решение по строке</button>{expanded&&<Resolution row={row} job={job} run={run} busy={busy} allowRetry={!previous&&job.method==="simulator"&&canSend}/>}</>}
+    {(needsDecision(row)||job.method==="edu"&&row.status==="pending")&&canResolve&&(!previous||["review","conflict"].includes(row.status))&&<><button className="button secondary" onClick={()=>setExpanded(!expanded)} aria-expanded={expanded}>Решение по строке</button>{expanded&&<Resolution row={row} job={job} run={run} busy={busy} allowRetry={!previous&&canSend&&(job.method==="edu"||job.method==="simulator"&&row.status==="conflict")}/>}</>}
   </article>;
 }
 
-function Candidate({item,profile,run,busy,closed}) {
+function Candidate({item,scopeReady,run,busy,closed,writeEnabled}) {
   const [expanded,setExpanded]=useState(false);
   const [mode,setMode]=useState("success");
   const job=item.job;
-  const canSend=!closed&&!item.issues.length&&!item.stale&&!item.dependency_issues.length;
+  const canSend=scopeReady&&(!job||job.method!=="edu"||writeEnabled)&&!closed&&!item.issues.length&&!item.stale&&!item.dependency_issues.length;
   const unresolved=job?.rows.filter(r=>!done(r)).length||0;
   return <article className="panel material-card transfer-item" data-transfer-kind={item.kind} data-transfer-key={item.key}>
-    <div className="section-heading"><div><h2>{item.label}</h2><p className="small-muted">{item.module.name} · v{item.version} · {item.method==="simulator"?"Имитатор":"Ручной перенос"}</p></div>
+    <div className="section-heading"><div><h2>{item.label}</h2><p className="small-muted">{item.module.name} · v{item.version} · {(job?.method||item.method)==="simulator"?"Имитатор":(job?.method||item.method)==="edu"?"Передача в Edu":"Ручной перенос"}</p></div>
       <Status variant={item.complete?"success":item.issues.length||item.stale||item.dependency_issues.length?"warning":"neutral"}>{item.complete?"Завершено":item.issues.length?"Требуется сопоставление":item.stale?"Повторная сверка":job?"Осталось строк: "+unresolved:"Ожидает сверки"}</Status>
     </div>
     {item.issues.length>0&&<div className="notice error"><div>{item.issues.map(issue=><p key={issue}>{issue}</p>)}</div></div>}
     {item.dependency_issues.length>0&&<div className="notice info">Сначала завершите передачу связанных версий. {item.dependency_issues.length} зависимостей.</div>}
+    {item.verification_issue&&<div className="notice error">{item.verification_issue}</div>}
     {item.stale&&<div className="notice info">Сверенные данные изменились. Подтвердите повторную сверку перед отправкой.</div>}
     <div className="form-actions">
       <button className="button secondary" onClick={()=>setExpanded(!expanded)} aria-expanded={expanded}>{expanded?"Скрыть строки":"Сверить строки"} · {item.rows.length}</button>
-      {(!job||item.stale)&&<button className="button primary" disabled={busy||closed||!profile||item.issues.length>0||!expanded} onClick={()=>run("/jobs","POST",{key:item.key,token:item.token})}>{item.stale?"Подтвердить повторную сверку":"Подтвердить сверку"}</button>}
+      {(!job||item.stale)&&<button className="button primary" disabled={busy||closed||!scopeReady||item.issues.length>0||!expanded} onClick={()=>run("/jobs","POST",{key:item.key,token:item.token})}>{item.stale?"Подтвердить повторную сверку":"Подтвердить сверку"}</button>}
+      {job?.method==="edu"&&job.rows.some(r=>r.status==="confirmed")&&<button className="button secondary" disabled={busy||closed} onClick={()=>run("/jobs/"+job.id+"/verify","POST")}>Проверить подтверждённые результаты Edu</button>}
       {job?.rows.some(r=>r.status==="unknown")&&<button className="button secondary" disabled={busy||closed} onClick={()=>run("/jobs/"+job.id+"/verify","POST")}>Проверить неизвестные результаты</button>}
     </div>
     {job&&job.method==="simulator"&&job.rows.some(sendable)&&<div className="transfer-actions">
       <ModeSelector label={"Режим имитатора "+item.label} value={mode} onChange={setMode} disabled={busy||!canSend}/>
       <button className="button primary" disabled={busy||!canSend} onClick={()=>run("/jobs/"+job.id+"/send","POST",{mode,row_ids:[]})}>Передать оставшиеся строки</button>
     </div>}
-    {expanded&&<div className="material-stack">{job?job.rows.map(r=><JobRow key={r.id+":"+r.status} row={r} label={item.rows.find(s=>s.key===r.row_key)?.label||r.row_key} job={job} run={run} busy={busy||closed} canSend={canSend} canResolve={!closed&&!item.issues.length&&!item.dependency_issues.length} />):item.rows.map(r=><article className="transfer-row" key={r.key}><strong>{r.label}</strong><TargetKeys target={r.target}/><Comparison source={r.source} expected={r.expected}/></article>)}</div>}
+    {job&&job.method==="edu"&&job.rows.some(sendable)&&<button className="button primary" disabled={busy||!canSend} onClick={()=>run("/jobs/"+job.id+"/send","POST",{mode:"success",row_ids:[]})}>Передать оставшиеся строки в Edu</button>}
+    {expanded&&<div className="material-stack">{job?job.rows.map(r=><JobRow key={r.id+":"+r.status} row={r} label={item.rows.find(s=>s.key===r.row_key)?.label||r.row_key} job={job} run={run} busy={busy||closed} canSend={canSend} canResolve={scopeReady&&!closed&&!item.issues.length&&!item.dependency_issues.length} />):item.rows.map(r=><article className="transfer-row" key={r.key}><strong>{r.label}</strong><TargetKeys target={r.target}/><Comparison source={r.source} expected={r.expected}/></article>)}</div>}
   </article>;
 }
 
@@ -150,13 +155,19 @@ function PreviousJob({job,run,busy,closed}) {
   </article>;
 }
 
-const actionLabels={profile:"Штатный профиль",prepared:"Сверка подтверждена",simulated:"Подтверждено имитатором",matched:"Значение уже совпадало",application_error:"Прикладная ошибка",timeout:"Тайм-аут",conflict:"Конфликт",verified:"Проверка результата",manual_resolution:"Ручное решение",resolve_local:"Выбрана локальная версия",closed:"Переход закрыт",superseded:"Версия заменена",reapproved:"Повторная сверка"};
+const actionLabels={edu_attempt:"Отправка в Edu",edu_readback:"Контрольное чтение Edu",profile:"Штатный профиль (прежняя схема)",assignment:"Сверка локального назначения",prepared:"Сверка подтверждена",simulated:"Подтверждено имитатором",matched:"Значение уже совпадало",application_error:"Прикладная ошибка",timeout:"Тайм-аут",conflict:"Конфликт",verified:"Проверка результата",manual_resolution:"Ручное решение",resolve_local:"Выбрана локальная версия",closed:"Переход закрыт",superseded:"Версия заменена",reapproved:"Повторная сверка"};
 
 function History({endpoint,revision}) {
   const [show,setShow]=useState(false);
   const query=useQuery(show?endpoint+"/history?refresh="+revision:null);
   return <section className="panel material-form"><button className="button secondary" aria-expanded={show} onClick={()=>setShow(!show)}>История сверки и передачи</button>
-    {show&&<QueryState query={query}>{rows=>rows.length?rows.map(r=><div className="history-entry" key={r.id}><strong>{actionLabels[r.action]||r.action}{r.label&&" · "+r.label+" · v"+r.version_number}</strong><p>{r.detail.message||r.detail.reason||""}</p>{r.detail.reference&&<p>Доказательство: {r.detail.reference}</p>}<small>{r.actor} · {expiresLabel(r.created_at)} МСК {r.row_key&&"· строка "+r.row_key}</small></div>):<p className="small-muted">История пуста.</p>}</QueryState>}
+    {show&&<QueryState query={query}>{rows=>rows.length?rows.map(r=><div className="history-entry" key={r.id}>
+      <strong>{actionLabels[r.action]||r.action}{r.label&&" · "+r.label+" · v"+r.version_number}</strong>
+      {r.detail.message&&<p>{r.detail.message}</p>}
+      {r.detail.reason&&<p>Основание: {r.detail.reason}</p>}
+      {r.detail.document_evidence?<><p>Документ в Edu: {r.detail.document_evidence.external_document_id}</p><p>SHA-256 копии: {r.detail.document_evidence.downloaded_sha256}</p></>:r.detail.reference&&<p>Доказательство: {r.detail.reference}</p>}
+      <small>{r.actor} · {expiresLabel(r.created_at)} МСК {r.row_key&&"· строка "+r.row_key}</small>
+    </div>):<p className="small-muted">История пуста.</p>}</QueryState>}
   </section>;
 }
 
@@ -172,20 +183,20 @@ function TransferDashboard({initial,endpoint}) {
     } catch(err){setError(err.message);requestAnimationFrame(()=>document.getElementById("transfer-error")?.focus());return false;}
     finally{setBusy(false);}
   }
-  const closed=!!data.profile?.closed_at;
+  const closed=!!data.transition?.closed_at;
   return <div className="page">
     <BackLink to="/transfer">К преподавателям</BackLink><PageHeading eyebrow="Школа Икс / Сверка с Edu" title={data.account.display_name} description={data.account.login} actions={<button className="button secondary" onClick={()=>run(null)} disabled={busy}><RefreshCw size={17}/>Обновить сверку</button>}/>
-    <div className="notice info"><div><strong>Перенос и сверка</strong><p>Имитация обмена работает с вымышленными записями. Ручные решения фиксируются отдельно. Статус подтверждения Edu требует внешней проверки.</p></div></div>
+    <div className="notice info"><div><strong>Перенос и сверка</strong><p>{data.options.modules.some(m=>m.context?.startsWith("fixture"))?"Имитация обмена работает с вымышленными записями. Ручные решения фиксируются отдельно.":data.write_enabled?"Сверьте результаты и отправьте подтверждённые версии в Edu. Результат подтверждается контрольным чтением.":"Сверьте переданные результаты с данными Edu. Ручной перенос подтверждается после фактической проверки в Edu."}</p></div></div>
     <Feedback error={error} message={message}/>
     <section className="panel material-form">
       <div className="section-heading"><h2>Сводка обязательных позиций</h2>{closed?<Status variant="success">Переход завершён</Status>:<Status variant={data.remaining.length?"warning":"success"}>Осталось: {data.remaining.length}</Status>}</div>
       <p>Завершено версий: <strong>{data.complete} из {data.total}</strong></p>
       {data.remaining.length>0&&<details open><summary>Оставшиеся действия</summary><div className="material-stack">{data.remaining.map((r,i)=><div className="transfer-remaining" key={i}><strong>{r.label}</strong><p>{r.message}</p></div>)}</div></details>}
       {!closed&&<div className="material-stack"><label>Основание завершения перехода<textarea value={reason} onChange={e=>setReason(e.target.value)} rows={2} maxLength={2000}/></label><button className="button primary" disabled={!data.can_close||busy||!reason.trim()} onClick={()=>run("/close","POST",{reason})}>Завершить переход и закрыть доступ</button></div>}
-      {closed&&<p>Временный доступ закрыт · {expiresLabel(data.profile.closed_at)} МСК</p>}
+      {closed&&<p>Временный доступ закрыт · {expiresLabel(data.transition.closed_at)} МСК</p>}
     </section>
-    <ProfileForm key={(data.profile?.external_user_id||"new")+":"+revision} data={data} run={run} busy={busy}/>
-    <div className="material-stack">{data.items.map(item=><Candidate key={item.key} item={item} profile={data.profile} run={run} busy={busy} closed={closed}/>)}</div>
+    <AssignmentContext data={data}/>
+    <div className="material-stack">{data.items.map(item=><Candidate key={item.key} item={item} scopeReady={data.scope_ready} writeEnabled={data.write_enabled} run={run} busy={busy} closed={closed}/>)}</div>
     {!data.items.length&&<section className="panel"><Empty title="Переданных версий пока нет">Сохранённые черновики и другие обязательные действия отображаются в сводке.</Empty></section>}
     {data.previous_jobs.length>0&&<section className="material-stack"><h2>Предыдущие задания</h2>{data.previous_jobs.map(job=><PreviousJob key={job.id} job={job} run={run} busy={busy} closed={closed}/>)}</section>}
     <History endpoint={endpoint} revision={revision}/>

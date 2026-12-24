@@ -9,7 +9,7 @@ from fastapi import HTTPException
 from psycopg.rows import dict_row
 
 from app.api.materials import EventForm, GradeForm, SyllabusForm
-from app.api.transfer import Binding, Prepare, Resolve, Send
+from app.api.transfer import Prepare, Resolve, Send
 from app.api.work import DraftChange
 from app.config import DATABASE_URL
 from app.integrations.edu.sync import refresh, read_journal
@@ -36,10 +36,6 @@ class TransferTest(unittest.TestCase):
         ).fetchone()
         self.conn.execute("INSERT INTO assignments(account_id,module_id) VALUES(%s,'M1')", (self.owner,))
         self.actor = self.conn.execute("SELECT id,role FROM accounts WHERE login='responsible.demo'").fetchone()
-
-    def bind(self):
-        return service.bind(self.conn, self.owner, self.actor,
-                            Binding(user_id="90001",teacher_id="10001",reason="Вымышленная штатная учётка"))
 
     def inventory(self):
         return service.dashboard(self.conn, self.owner)
@@ -73,13 +69,17 @@ class TransferTest(unittest.TestCase):
 
     def resolve(self,job,row,decision="manual_transfer"):
         return service.resolve(self.conn,self.owner,job["id"],row["id"],self.actor,
-                               Resolve(decision=decision,reason="Проверено ответственным",reference="DEMO-123"))
+                               Resolve(decision=decision,reason="Проверено ответственным",reference="DEMO-123",
+                                       downloaded_sha256=row["expected"].get("sha256") if job["kind"]=="document" else None))
 
     def test_ac09_timeout_conflict_partial_and_close(self):
         self.plan(); self.attendance()
-        with self.assertRaises(HTTPException): self.stage("plan")
-        self.bind()
+        self.assertIsNone(service.profile(self.conn,self.owner))
+        self.assertTrue(self.inventory()["scope_ready"])
         plan=self.stage("plan")
+        transition=service.profile(self.conn,self.owner)
+        self.assertIsNone(transition["external_user_id"])
+        self.assertIsNone(transition["external_teacher_id"])
         self.assertEqual(self.stage("plan")["id"],plan["id"])
         r1,r2,r3=plan["rows"]
         plan=self.send(plan,"success",[r1["id"]])
@@ -108,7 +108,7 @@ class TransferTest(unittest.TestCase):
         self.assertIsNotNone(service.account(self.conn,self.owner)["revoked_at"])
 
     def test_unknown_not_applied_and_missing_student(self):
-        self.attendance(); self.bind()
+        self.attendance()
         lesson=visible_lessons(self.conn,self.user,"L1")[0]
         journal=read_journal(self.conn,lesson)
         missing=copy.deepcopy(journal); missing["data"]["students"].pop()
@@ -133,7 +133,7 @@ class TransferTest(unittest.TestCase):
         self.assertTrue(service.job_complete(job["rows"]))
 
     def test_dependency_order_manual_document_syllabus_and_unsent(self):
-        self.plan(); self.bind()
+        self.plan()
         content=pdf_document()
         doc=materials.save_document(self.conn,self.user,"M1","Документ","Силлабус",files.validate_file("test.pdf",content),content)
         event=materials.save_event(self.conn,self.user,"M1",EventForm(revision=0,title="КМ",groups=["G1"],start="2026-12-15T12:00:00+03:00",
@@ -161,7 +161,7 @@ class TransferTest(unittest.TestCase):
         self.assertFalse(self.inventory()["can_close"])
 
     def test_older_unknown_blocks_new_version(self):
-        self.plan();self.bind()
+        self.plan()
         job=self.stage("plan")
         self.send(job,"timeout",[job["rows"][0]["id"]])
         draft=drafts.view(self.conn,self.user,"plan","M1")
@@ -177,7 +177,6 @@ class TransferTest(unittest.TestCase):
 
     def test_return_to_already_transmitted_content(self):
         self.plan()
-        self.bind()
         current = drafts.view(self.conn,self.user,"plan","M1")
         original = [drafts.editable("plan",row) for row in current["rows"]]
         changed = copy.deepcopy(original)

@@ -359,6 +359,8 @@ input[type=checkbox] { accent-color: var(--navy); width: 18px; height: 18px; fle
 .source-admin .section-heading { margin-bottom: 4px; }
 .source-actions { display: flex; align-items: flex-end; gap: 10px; flex-wrap: wrap; }
 .source-actions input { width: 164px; }
+.source-progress { display: grid; gap: 6px; color: var(--muted); font-size: 13px; }
+.source-progress progress { display: block; width: 100%; height: 8px; accent-color: var(--primary, #114780); }
 .read-state { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 11px; min-width: 0; font-size: 13px; color: var(--muted); line-height: 1.4; }
 .read-source { display: inline-flex; align-items: center; gap: 6px; color: #315a83; font-weight: 650; }
 .read-timestamp { font-size: 12px; color: var(--muted); }

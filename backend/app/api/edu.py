@@ -35,4 +35,9 @@ def status(conn: Db, user: Responsible, month: date | None = None):
 def refresh_calendar(form: RefreshRequest, conn: Db, user: Responsible):
     period = form.month.replace(day=1)
     context = configured_context(period)
-    return {"source": context.kind, **refresh(conn, period, context.kind)}
+    try:
+        return {"source": context.kind, **refresh(conn, period, context.kind, wait=False)}
+    except ReadError as error:
+        if error.code == "busy":
+            raise HTTPException(409, error.message) from error
+        raise

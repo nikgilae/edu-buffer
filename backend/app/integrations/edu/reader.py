@@ -18,7 +18,8 @@ TYPES = "/api/SuggestedModules/LessonsTypes"
 MODULE = "/api/SuggestedModules/Module"
 VERSIONS = "/api/SuggestedModules/Versions"
 JOURNAL = "/api/Journals/Next/StudentsList"
-READ_PATHS = {SETTINGS, CALENDAR, CATALOG, TYPES, MODULE, VERSIONS, JOURNAL}
+GROUP_SCHEDULE = "/api/Rasp"
+READ_PATHS = {SETTINGS, CALENDAR, CATALOG, TYPES, MODULE, VERSIONS, JOURNAL, GROUP_SCHEDULE}
 
 
 class ReadError(Exception):
@@ -134,7 +135,9 @@ class EduReader:
         if path not in READ_PATHS:
             raise ReadError("contract", "Операция чтения не предусмотрена")
         status, envelope = self.transport.get(path, params)
-        if status in (401, 403):
+        if status == 401:
+            raise ReadError("session_expired", "Сессия Edu завершена. Ответственному необходимо повторно авторизовать источник.")
+        if status == 403:
             raise ReadError("forbidden", "Источник Edu не предоставил доступ к данным")
         if status != 200:
             raise ReadError("http", f"Источник Edu вернул HTTP {status}")
@@ -172,3 +175,6 @@ class EduReader:
 
     def journal(self, row_id: str):
         return self.data(JOURNAL, {"raspRowID": row_id})
+
+    def group_schedule(self, group_id: str):
+        return self.data(GROUP_SCHEDULE, {"idGroup": group_id, "year": self.context.year})

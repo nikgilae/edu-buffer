@@ -20,7 +20,8 @@ def validate_file(name, content):
         raise HTTPException(422, "Выберите PDF или DOCX размером до 20 МиБ.")
     try:
         if extension == "pdf":
-            checked = subprocess.run(["pdfinfo", "-"], input=content, capture_output=True, timeout=10, env={**os.environ, "LC_ALL": "C"})
+            checked = subprocess.run(["pdfinfo", "-"], input=content, capture_output=True, timeout=10,
+                                     env={"PATH": os.environ.get("PATH", os.defpath), "LC_ALL": "C"})
             if (not content.startswith(b"%PDF-") or not content.rstrip().endswith(b"%%EOF")
                     or checked.returncode or not re.search(rb"(?m)^Pages:\s*[1-9][0-9]*\s*$", checked.stdout)
                     or not re.search(rb"(?m)^Encrypted:\s*no\s*$", checked.stdout)
