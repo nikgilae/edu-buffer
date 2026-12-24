@@ -290,3 +290,21 @@ test("AC-05 · неполный черновик, ведомость v2, гру�
   await expect(teacher.getByRole("button", { name: "Не отмечено", exact: true, pressed: true })).toHaveCount(2);
   await expect(teacher.locator("[data-work-row='60001']")).toHaveCount(0);
 });
+
+test("SECURITY · вредный текст темплана отображается без выполнения JavaScript", async ({ pilot }) => {
+  const { teacher, responsible, author } = pilot;
+  const payload = '<script>window.eduBufferXss = true</script><img src=x onerror="window.eduBufferXss = true">';
+  await teacher.goto("/modules/M1");
+  await topic(teacher, 1).fill(payload);
+  await save(teacher);
+  await teacher.reload();
+  await expect(topic(teacher, 1)).toHaveValue(payload);
+  await submit(teacher);
+  await expect(teacher.getByText("Передано ответственному · v1", { exact: true }).first()).toBeVisible();
+  await openReceived(responsible, author, "Тематический план", 1);
+  const received = responsible.locator("[data-received-row='P1']");
+  await expect(received).toContainText(payload);
+  await expect(received.locator("script, img")).toHaveCount(0);
+  expect(await responsible.evaluate(() => window.eduBufferXss)).toBeUndefined();
+  expect(await teacher.evaluate(() => window.eduBufferXss)).toBeUndefined();
+});
