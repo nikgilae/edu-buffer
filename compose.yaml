@@ -1,0 +1,53 @@
+services:
+  db:
+    image: postgres:18
+    environment:
+      POSTGRES_DB: edu_buffer
+      POSTGRES_USER: edu_buffer
+      POSTGRES_PASSWORD: ${EDU_BUFFER_DB_PASSWORD:?Run scripts/compose-up.sh to generate local credentials}
+    volumes:
+      - postgres_data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U edu_buffer -d edu_buffer"]
+      interval: 3s
+      timeout: 3s
+      retries: 15
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    environment:
+      DATABASE_URL: postgresql://edu_buffer:${EDU_BUFFER_DB_PASSWORD}@db:5432/edu_buffer
+      EDU_BUFFER_DEMO_CREDENTIALS_FILE: /workspace/.local/demo-credentials.json
+      EDU_BUFFER_LIVE_CREDENTIALS_FILE: /workspace/.local/edu-credentials.json
+      EDU_READ_SOURCE: ${EDU_READ_SOURCE:-fixture}
+      EDU_EDUCATION_SPACE_ID: ${EDU_EDUCATION_SPACE_ID:-1}
+      EDU_ACCESS_TOKEN: ${EDU_ACCESS_TOKEN:-}
+      EDU_COOKIE: ${EDU_COOKIE:-}
+      EDU_FP: ${EDU_FP:-}
+      EDU_CLIENT_VERSION: ${EDU_CLIENT_VERSION:-}
+      EDU_CURRENT_PATH: ${EDU_CURRENT_PATH:-}
+      EDU_USER_ID: ${EDU_USER_ID:-}
+    user: "${EDU_BUFFER_UID:-1000}:${EDU_BUFFER_GID:-1000}"
+    volumes:
+      - ./.local/${EDU_BUFFER_COMPOSE_DATA:-compose}:/workspace/.local
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health')"]
+      interval: 3s
+      timeout: 3s
+      retries: 15
+  frontend:
+    build:
+      context: ./frontend
+    environment:
+      EDU_BUFFER_API_URL: http://backend:8000
+    ports:
+      - "127.0.0.1:${EDU_BUFFER_WEB_PORT:-5174}:5173"
+    depends_on:
+      backend:
+        condition: service_healthy
+volumes:
+  postgres_data:

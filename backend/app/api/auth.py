@@ -1,0 +1,54 @@
+import secrets
+from datetime import datetime, timedelta, timezone
+from typing import Annotated
+
+from fastapi import APIRouter, Cookie, HTTPException, Response
+from pydantic import BaseModel, Field
+
+from app.api.dependencies import Db, User
+from app.config import COOKIE_NAME, SECURE_COOKIE, READ_SOURCE, display_now
+from app.domain.security import session_hash, verify_password
+
+router = APIRouter(prefix="/auth", tags=["auth"])
+
+
+class LoginRequest(BaseModel):
+    login: str = Field(min_length=1, max_length=64)
+    password: str = Field(min_length=1, max_length=128)
+
+
+@router.post("/login")
+def login(form: LoginRequest, response: Response, conn: Db):
+    account = conn.execute(
+        "SELECT * FROM accounts WHERE login = %s FOR UPDATE", (form.login.strip().lower(),)
+    ).fetchone()
+    if not verify_password(form.password, account["password_hash"] if account else None):
+        raise HTTPException(401, "Проверьте логин и пароль")
+    now = datetime.now(timezone.utc)
+    if account["revoked_at"] or account["expires_at"] <= now:
+        raise HTTPException(403, "Доступ завершён. Обратитесь к Даниилу для продления.")
+    token = secrets.token_urlsafe(32)
+    expires = min(account["expires_at"], now + timedelta(hours=12))
+    conn.execute("DELETE FROM sessions WHERE expires_at <= now() AND account_id = %s", (account["id"],))
+    conn.execute(
+        "INSERT INTO sessions(token_hash, account_id, expires_at) VALUES (%s, %s, %s)",
+        (session_hash(token), account["id"], expires),
+    )
+    response.set_cookie(
+        COOKIE_NAME, token, max_age=int((expires - now).total_seconds()),
+        httponly=True, secure=SECURE_COOKIE, samesite="strict", path="/",
+    )
+    return {**{key: account[key] for key in ("id", "login", "display_name", "role", "expires_at")}, "read_source": READ_SOURCE, "calendar_today": display_now().date()}
+
+
+@router.get("/me")
+def me(user: User):
+    return user
+
+
+@router.post("/logout")
+def logout(response: Response, conn: Db, token: Annotated[str | None, Cookie(alias=COOKIE_NAME)] = None):
+    if token:
+        conn.execute("DELETE FROM sessions WHERE token_hash = %s", (session_hash(token),))
+    response.delete_cookie(COOKIE_NAME, path="/", secure=SECURE_COOKIE, httponly=True, samesite="strict")
+    return {"ok": True}

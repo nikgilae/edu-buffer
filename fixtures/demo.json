@@ -1,0 +1,20 @@
+{
+  "modules": [
+    {"id":"M1","name":"Вайб-кодинг и AI-инструменты разработки","academic_year":"2026–2027","semester":"Осень 2026","education_space":"Школа Икс","annotation":"За три занятия студенты пройдут путь от постановки задачи до защиты прототипа."},
+    {"id":"M2","name":"Основы визуализации данных","academic_year":"2026–2027","semester":"Осень 2026","education_space":"Школа Икс","annotation":"Вымышленный модуль для проверки разграничения доступа."}
+  ],
+  "groups":[{"id":"G1","name":"ИКС-1"},{"id":"G2","name":"ИКС-2"},{"id":"G3","name":"ИКС-3"}],
+  "module_groups":[{"module_id":"M1","group_id":"G1"},{"module_id":"M1","group_id":"G2"},{"module_id":"M2","group_id":"G3"}],
+  "plan_rows":[
+    {"id":"P1","module_id":"M1","position":1,"discipline":"Вайб-кодинг и AI-инструменты разработки","topic":"Постановка задачи","meeting_type":"Практика","description":"Определить задачу, аудиторию и критерии готовности проекта.","hours":2},
+    {"id":"P2","module_id":"M1","position":2,"discipline":"Вайб-кодинг и AI-инструменты разработки","topic":"Прототип","meeting_type":"Практика","description":"Собрать прототип и проверить основные пользовательские сценарии.","hours":2},
+    {"id":"P3","module_id":"M1","position":3,"discipline":"Вайб-кодинг и AI-инструменты разработки","topic":"Защита проекта","meeting_type":"Защита проекта","description":"Представить результат и объяснить принятые решения.","hours":2},
+    {"id":"P4","module_id":"M2","position":1,"discipline":"Основы визуализации данных","topic":"Диаграммы","meeting_type":"Практика","description":"Создать учебную диаграмму.","hours":2}
+  ],
+  "lessons":[
+    {"id":"L1","module_id":"M1","group_id":"G1","plan_row_id":"P1","teacher_id":"T1","teacher_name":"Иван Петров","starts_at":"2026-12-15T14:15:00+03:00","ends_at":"2026-12-15T15:50:00+03:00","room":"1-424"},
+    {"id":"L2","module_id":"M1","group_id":"G2","plan_row_id":"P2","teacher_id":"T1","teacher_name":"Иван Петров","starts_at":"2026-12-15T16:00:00+03:00","ends_at":"2026-12-15T17:35:00+03:00","room":"1-424"},
+    {"id":"L3","module_id":"M1","group_id":"G1","plan_row_id":"P3","teacher_id":"T1","teacher_name":"Иван Петров","starts_at":"2026-12-17T08:30:00+03:00","ends_at":"2026-12-17T10:05:00+03:00","room":"2-201"},
+    {"id":"L4","module_id":"M2","group_id":"G3","plan_row_id":"P4","teacher_id":"T2","teacher_name":"Мария Кузнецова","starts_at":"2026-12-15T10:15:00+03:00","ends_at":"2026-12-15T11:50:00+03:00","room":"2-203"}
+  ]
+}

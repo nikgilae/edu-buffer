@@ -1,0 +1,953 @@
+{
+  "source": "Синтетические ответы по структурам P №5, 6, 10–13, 15. Все ключи вымышлены и согласованы.",
+  "academic_year": "2026-2027",
+  "education_space_id": 1,
+  "settings": {
+    "timeTables": [
+      {
+        "id": 1,
+        "text": "08:30–10:05"
+      },
+      {
+        "id": 4,
+        "text": "14:15–15:50"
+      }
+    ],
+    "courses": []
+  },
+  "types": {
+    "lessonsTypes": [
+      {
+        "id": 2,
+        "label": "Практика"
+      },
+      {
+        "id": 4,
+        "label": "Защита проекта"
+      }
+    ]
+  },
+  "catalog": {
+    "list": [
+      {
+        "id": 70001,
+        "name": "Вайб-кодинг и AI-инструменты разработки",
+        "educationSpaceID": 1,
+        "educationSpace": "Школа Икс"
+      },
+      {
+        "id": 70002,
+        "name": "Основы визуализации данных",
+        "educationSpaceID": 1,
+        "educationSpace": "Школа Икс"
+      },
+      {
+        "id": 70003,
+        "name": "Проектирование интерфейсов (образец Edu)",
+        "educationSpaceID": 1,
+        "educationSpace": "Школа Икс"
+      }
+    ]
+  },
+  "modules": {
+    "70001": {
+      "module": {
+        "suggestedModuleID": 70001,
+        "name": "Вайб-кодинг и AI-инструменты разработки",
+        "annotation": "За три занятия студенты пройдут путь от постановки задачи до защиты прототипа.",
+        "educationSpaceID": 1,
+        "version": 1,
+        "disciplines": [
+          {
+            "suggestedModuleDisciplineID": 71001,
+            "suggestedModuleID": 70001,
+            "discipline": "Вайб-кодинг и AI-инструменты разработки",
+            "theme": "Постановка задачи",
+            "typeID": 2,
+            "duration": 2,
+            "order": 1,
+            "description": "Определить задачу, аудиторию и критерии готовности проекта.",
+            "isDelete": false,
+            "teachers": [
+              {
+                "teacherID": 10001,
+                "fullName": "Иван Петров"
+              }
+            ]
+          },
+          {
+            "suggestedModuleDisciplineID": 71002,
+            "suggestedModuleID": 70001,
+            "discipline": "Вайб-кодинг и AI-инструменты разработки",
+            "theme": "Прототип",
+            "typeID": 2,
+            "duration": 2,
+            "order": 2,
+            "description": "Собрать прототип и проверить основные пользовательские сценарии.",
+            "isDelete": false,
+            "teachers": [
+              {
+                "teacherID": 10001,
+                "fullName": "Иван Петров"
+              }
+            ]
+          },
+          {
+            "suggestedModuleDisciplineID": 71003,
+            "suggestedModuleID": 70001,
+            "discipline": "Вайб-кодинг и AI-инструменты разработки",
+            "theme": "Защита проекта",
+            "typeID": 4,
+            "duration": 2,
+            "order": 3,
+            "description": "Представить результат и объяснить принятые решения.",
+            "isDelete": false,
+            "teachers": [
+              {
+                "teacherID": 10001,
+                "fullName": "Иван Петров"
+              }
+            ]
+          }
+        ]
+      },
+      "edit": 2
+    },
+    "70002": {
+      "module": {
+        "suggestedModuleID": 70002,
+        "name": "Основы визуализации данных",
+        "annotation": "Вымышленный модуль для проверки разграничения доступа.",
+        "educationSpaceID": 1,
+        "version": 1,
+        "disciplines": [
+          {
+            "suggestedModuleDisciplineID": 71004,
+            "suggestedModuleID": 70002,
+            "discipline": "Основы визуализации данных",
+            "theme": "Диаграммы",
+            "typeID": 2,
+            "duration": 2,
+            "order": 1,
+            "description": "Создать учебную диаграмму.",
+            "isDelete": false,
+            "teachers": [
+              {
+                "teacherID": 10002,
+                "fullName": "Мария Кузнецова"
+              }
+            ]
+          }
+        ]
+      },
+      "edit": 2
+    },
+    "70003": {
+      "module": {
+        "suggestedModuleID": 70003,
+        "name": "Проектирование интерфейсов (образец Edu)",
+        "annotation": "Вымышленный модуль с несколькими строками календаря для проверки сопоставления.",
+        "educationSpaceID": 1,
+        "version": 1,
+        "disciplines": [
+          {
+            "suggestedModuleDisciplineID": 71005,
+            "suggestedModuleID": 70003,
+            "discipline": "Проектирование интерфейсов",
+            "theme": "Исследование",
+            "typeID": 2,
+            "duration": 2,
+            "order": 1,
+            "description": "Работа двух групп в одном слоте.",
+            "isDelete": false,
+            "teachers": [
+              {
+                "teacherID": 10003,
+                "fullName": "Алексей Егоров"
+              }
+            ]
+          },
+          {
+            "suggestedModuleDisciplineID": 71006,
+            "suggestedModuleID": 70003,
+            "discipline": "Проектирование интерфейсов",
+            "theme": "Макет",
+            "typeID": 2,
+            "duration": 2,
+            "order": 2,
+            "description": "Пример неоднозначной связи календаря.",
+            "isDelete": false,
+            "teachers": [
+              {
+                "teacherID": 10003,
+                "fullName": "Алексей Егоров"
+              }
+            ]
+          }
+        ]
+      },
+      "edit": 2
+    }
+  },
+  "versions": {
+    "70001": {
+      "versions": [
+        {
+          "moduleID": 70001,
+          "version": 1,
+          "date": "2026-12-12T00:00:00"
+        }
+      ]
+    },
+    "70002": {
+      "versions": [
+        {
+          "moduleID": 70002,
+          "version": 1,
+          "date": "2026-12-12T00:00:00"
+        }
+      ]
+    },
+    "70003": {
+      "versions": [
+        {
+          "moduleID": 70003,
+          "version": 1,
+          "date": "2026-12-12T00:00:00"
+        }
+      ]
+    }
+  },
+  "calendar": {
+    "2026-12": {
+      "raspList": [
+        {
+          "name": "Постановка задачи",
+          "start": "2026-12-15T14:15:00+03:00",
+          "end": "2026-12-15T15:50:00+03:00",
+          "timeStart": "14:15",
+          "timeEnd": "15:50",
+          "groupsIDs": [
+            30001
+          ],
+          "teachersIDs": [
+            10001
+          ],
+          "raspItemsIDs": [
+            20001
+          ],
+          "hide": false,
+          "isClassicItem": false,
+          "info": {
+            "moduleID": 70001,
+            "moduleName": "Вайб-кодинг и AI-инструменты разработки",
+            "moduleDisID": 71001,
+            "theme": "Постановка задачи",
+            "aud": "1-424",
+            "teacherID": 10001,
+            "teacherFullName": "Иван Петров",
+            "groupID": 30001,
+            "groupName": "ИКС-1",
+            "raspItemID": 20001,
+            "educationSpaceID": 1,
+            "showJournal": true,
+            "groups": [
+              {
+                "groupID": 30001,
+                "name": "ИКС-1",
+                "raspItemID": 20001
+              }
+            ],
+            "teachers": [
+              {
+                "teacherID": 10001,
+                "fullName": "Иван Петров",
+                "raspItemID": 20001
+              }
+            ]
+          }
+        },
+        {
+          "name": "Прототип",
+          "start": "2026-12-15T16:00:00+03:00",
+          "end": "2026-12-15T17:35:00+03:00",
+          "timeStart": "16:00",
+          "timeEnd": "17:35",
+          "groupsIDs": [
+            30002
+          ],
+          "teachersIDs": [
+            10001
+          ],
+          "raspItemsIDs": [
+            20002
+          ],
+          "hide": false,
+          "isClassicItem": false,
+          "info": {
+            "moduleID": 70001,
+            "moduleName": "Вайб-кодинг и AI-инструменты разработки",
+            "moduleDisID": 71002,
+            "theme": "Прототип",
+            "aud": "1-424",
+            "teacherID": 10001,
+            "teacherFullName": "Иван Петров",
+            "groupID": 30002,
+            "groupName": "ИКС-2",
+            "raspItemID": 20002,
+            "educationSpaceID": 1,
+            "showJournal": true,
+            "groups": [
+              {
+                "groupID": 30002,
+                "name": "ИКС-2",
+                "raspItemID": 20002
+              }
+            ],
+            "teachers": [
+              {
+                "teacherID": 10001,
+                "fullName": "Иван Петров",
+                "raspItemID": 20002
+              }
+            ]
+          }
+        },
+        {
+          "name": "Защита проекта",
+          "start": "2026-12-17T08:30:00+03:00",
+          "end": "2026-12-17T10:05:00+03:00",
+          "timeStart": "08:30",
+          "timeEnd": "10:05",
+          "groupsIDs": [
+            30001
+          ],
+          "teachersIDs": [
+            10001
+          ],
+          "raspItemsIDs": [
+            20003
+          ],
+          "hide": false,
+          "isClassicItem": false,
+          "info": {
+            "moduleID": 70001,
+            "moduleName": "Вайб-кодинг и AI-инструменты разработки",
+            "moduleDisID": 71003,
+            "theme": "Защита проекта",
+            "aud": "2-201",
+            "teacherID": 10001,
+            "teacherFullName": "Иван Петров",
+            "groupID": 30001,
+            "groupName": "ИКС-1",
+            "raspItemID": 20003,
+            "educationSpaceID": 1,
+            "showJournal": true,
+            "groups": [
+              {
+                "groupID": 30001,
+                "name": "ИКС-1",
+                "raspItemID": 20003
+              }
+            ],
+            "teachers": [
+              {
+                "teacherID": 10001,
+                "fullName": "Иван Петров",
+                "raspItemID": 20003
+              }
+            ]
+          }
+        },
+        {
+          "name": "Диаграммы",
+          "start": "2026-12-15T10:15:00+03:00",
+          "end": "2026-12-15T11:50:00+03:00",
+          "timeStart": "10:15",
+          "timeEnd": "11:50",
+          "groupsIDs": [
+            30003
+          ],
+          "teachersIDs": [
+            10002
+          ],
+          "raspItemsIDs": [
+            20004
+          ],
+          "hide": false,
+          "isClassicItem": false,
+          "info": {
+            "moduleID": 70002,
+            "moduleName": "Основы визуализации данных",
+            "moduleDisID": 71004,
+            "theme": "Диаграммы",
+            "aud": "2-203",
+            "teacherID": 10002,
+            "teacherFullName": "Мария Кузнецова",
+            "groupID": 30003,
+            "groupName": "ИКС-3",
+            "raspItemID": 20004,
+            "educationSpaceID": 1,
+            "showJournal": true,
+            "groups": [
+              {
+                "groupID": 30003,
+                "name": "ИКС-3",
+                "raspItemID": 20004
+              }
+            ],
+            "teachers": [
+              {
+                "teacherID": 10002,
+                "fullName": "Мария Кузнецова",
+                "raspItemID": 20004
+              }
+            ]
+          }
+        },
+        {
+          "name": "Исследование",
+          "start": "2026-12-15T12:00:00",
+          "end": "2026-12-15T13:35:00",
+          "timeStart": "12:00",
+          "timeEnd": "13:35",
+          "groupsIDs": [
+            30004,
+            30005
+          ],
+          "teachersIDs": [
+            10003
+          ],
+          "raspItemsIDs": [
+            20005,
+            20006
+          ],
+          "hide": false,
+          "isClassicItem": false,
+          "info": {
+            "moduleID": 70003,
+            "moduleName": "Проектирование интерфейсов (образец Edu)",
+            "moduleDisID": 71005,
+            "theme": "Исследование",
+            "aud": "3-101",
+            "teacherID": 10003,
+            "teacherFullName": "Алексей Егоров",
+            "groupID": 30004,
+            "groupName": "ИКС-4",
+            "raspItemID": 20005,
+            "educationSpaceID": 1,
+            "showJournal": true,
+            "groups": [
+              {
+                "groupID": 30004,
+                "name": "ИКС-4",
+                "raspItemID": 20005
+              },
+              {
+                "groupID": 30005,
+                "name": "ИКС-5",
+                "raspItemID": 20006
+              }
+            ],
+            "teachers": [
+              {
+                "teacherID": 10003,
+                "fullName": "Алексей Егоров",
+                "raspItemID": 20005
+              },
+              {
+                "teacherID": 10003,
+                "fullName": "Алексей Егоров",
+                "raspItemID": 20006
+              }
+            ]
+          }
+        },
+        {
+          "name": "Макет",
+          "start": "2026-12-17T12:00:00",
+          "end": "2026-12-17T13:35:00",
+          "timeStart": "12:00",
+          "timeEnd": "13:35",
+          "groupsIDs": [
+            30004
+          ],
+          "teachersIDs": [
+            10003
+          ],
+          "raspItemsIDs": [
+            20007,
+            20008
+          ],
+          "hide": false,
+          "isClassicItem": false,
+          "info": {
+            "moduleID": 70003,
+            "moduleName": "Проектирование интерфейсов (образец Edu)",
+            "moduleDisID": 71006,
+            "theme": "Макет",
+            "aud": "3-101",
+            "teacherID": 10003,
+            "teacherFullName": "Алексей Егоров",
+            "groupID": 30004,
+            "groupName": "ИКС-4",
+            "raspItemID": 20007,
+            "educationSpaceID": 1,
+            "showJournal": true,
+            "groups": [
+              {
+                "groupID": 30004,
+                "name": "ИКС-4",
+                "raspItemID": 20007
+              },
+              {
+                "groupID": 30004,
+                "name": "ИКС-4",
+                "raspItemID": 20008
+              }
+            ],
+            "teachers": [
+              {
+                "teacherID": 10003,
+                "fullName": "Алексей Егоров",
+                "raspItemID": 20007
+              },
+              {
+                "teacherID": 10003,
+                "fullName": "Алексей Егоров",
+                "raspItemID": 20008
+              }
+            ]
+          }
+        }
+      ],
+      "allowEdit": false,
+      "isRaspDisp": false
+    }
+  },
+  "journals": {
+    "20001": {
+      "groups": [
+        {
+          "groupID": 30001,
+          "name": "ИКС-1"
+        }
+      ],
+      "students": [
+        {
+          "studentID": 60001,
+          "fullName": "Анна Белова",
+          "fio": "Анна Белова",
+          "groupID": 30001
+        },
+        {
+          "studentID": 60002,
+          "fullName": "Илья Орлов",
+          "fio": "Илья Орлов",
+          "groupID": 30001
+        },
+        {
+          "studentID": 60003,
+          "fullName": "Ева Соколова",
+          "fio": "Ева Соколова",
+          "groupID": 30001
+        }
+      ],
+      "dates": [
+        {
+          "dateID": 70001,
+          "value": "2026-12-15T00:00:00",
+          "text": "2026-12-15",
+          "onlyMarks": false,
+          "typeID": null,
+          "dateSave": null
+        },
+        {
+          "dateID": 71001,
+          "value": "2026-12-15T00:00:00",
+          "text": "Баллы",
+          "onlyMarks": true,
+          "typeID": 2,
+          "dateSave": null
+        }
+      ],
+      "values": [
+        {
+          "studentID": 60001,
+          "dateID": 70001,
+          "valueID": 1,
+          "mark": null
+        },
+        {
+          "studentID": 60002,
+          "dateID": 70001,
+          "valueID": 2,
+          "mark": null
+        },
+        {
+          "studentID": 60001,
+          "dateID": 71001,
+          "valueID": null,
+          "mark": 0
+        },
+        {
+          "studentID": 60002,
+          "dateID": 71001,
+          "valueID": null,
+          "mark": 8
+        }
+      ],
+      "nullValueID": 1,
+      "passValueID": 2,
+      "onlineValueID": 110,
+      "validPassesValues": [
+        {
+          "id": 4,
+          "value": "Уважительная причина"
+        },
+        {
+          "id": 5,
+          "value": "Болезнь"
+        },
+        {
+          "id": 111,
+          "value": "Другой подтверждённый статус"
+        }
+      ],
+      "allowEdit": true,
+      "blockMessage": "",
+      "isControlEvent": false,
+      "maxMark": 10,
+      "controlEventID": null
+    },
+    "20002": {
+      "groups": [
+        {
+          "groupID": 30002,
+          "name": "ИКС-2"
+        }
+      ],
+      "students": [
+        {
+          "studentID": 60004,
+          "fullName": "Лев Котов",
+          "fio": "Лев Котов",
+          "groupID": 30002
+        },
+        {
+          "studentID": 60005,
+          "fullName": "Нина Лукина",
+          "fio": "Нина Лукина",
+          "groupID": 30002
+        }
+      ],
+      "dates": [
+        {
+          "dateID": 70002,
+          "value": "2026-12-15T00:00:00",
+          "text": "2026-12-15",
+          "onlyMarks": false,
+          "typeID": null,
+          "dateSave": null
+        },
+        {
+          "dateID": 71002,
+          "value": "2026-12-15T00:00:00",
+          "text": "Баллы",
+          "onlyMarks": true,
+          "typeID": 2,
+          "dateSave": null
+        }
+      ],
+      "values": [],
+      "nullValueID": 1,
+      "passValueID": 2,
+      "onlineValueID": 110,
+      "validPassesValues": [
+        {
+          "id": 4,
+          "value": "Уважительная причина"
+        },
+        {
+          "id": 5,
+          "value": "Болезнь"
+        },
+        {
+          "id": 111,
+          "value": "Другой подтверждённый статус"
+        }
+      ],
+      "allowEdit": true,
+      "blockMessage": "",
+      "isControlEvent": false,
+      "maxMark": 10,
+      "controlEventID": null
+    },
+    "20003": {
+      "groups": [
+        {
+          "groupID": 30001,
+          "name": "ИКС-1"
+        }
+      ],
+      "students": [
+        {
+          "studentID": 60001,
+          "fullName": "Анна Белова",
+          "fio": "Анна Белова",
+          "groupID": 30001
+        },
+        {
+          "studentID": 60002,
+          "fullName": "Илья Орлов",
+          "fio": "Илья Орлов",
+          "groupID": 30001
+        },
+        {
+          "studentID": 60003,
+          "fullName": "Ева Соколова",
+          "fio": "Ева Соколова",
+          "groupID": 30001
+        }
+      ],
+      "dates": [
+        {
+          "dateID": 70003,
+          "value": "2026-12-17T00:00:00",
+          "text": "2026-12-17",
+          "onlyMarks": false,
+          "typeID": null,
+          "dateSave": null
+        },
+        {
+          "dateID": 71003,
+          "value": "2026-12-17T00:00:00",
+          "text": "Баллы",
+          "onlyMarks": true,
+          "typeID": 2,
+          "dateSave": null
+        }
+      ],
+      "values": [
+        {
+          "studentID": 60001,
+          "dateID": 70003,
+          "valueID": 110,
+          "mark": null
+        },
+        {
+          "studentID": 60002,
+          "dateID": 70003,
+          "valueID": 4,
+          "mark": null
+        }
+      ],
+      "nullValueID": 1,
+      "passValueID": 2,
+      "onlineValueID": 110,
+      "validPassesValues": [
+        {
+          "id": 4,
+          "value": "Уважительная причина"
+        },
+        {
+          "id": 5,
+          "value": "Болезнь"
+        },
+        {
+          "id": 111,
+          "value": "Другой подтверждённый статус"
+        }
+      ],
+      "allowEdit": true,
+      "blockMessage": "",
+      "isControlEvent": false,
+      "maxMark": 10,
+      "controlEventID": null
+    },
+    "20004": {
+      "groups": [
+        {
+          "groupID": 30003,
+          "name": "ИКС-3"
+        }
+      ],
+      "students": [
+        {
+          "studentID": 60006,
+          "fullName": "София Иванова",
+          "fio": "София Иванова",
+          "groupID": 30003
+        }
+      ],
+      "dates": [
+        {
+          "dateID": 70004,
+          "value": "2026-12-15T00:00:00",
+          "text": "2026-12-15",
+          "onlyMarks": false,
+          "typeID": null,
+          "dateSave": null
+        },
+        {
+          "dateID": 71004,
+          "value": "2026-12-15T00:00:00",
+          "text": "Баллы",
+          "onlyMarks": true,
+          "typeID": 2,
+          "dateSave": null
+        }
+      ],
+      "values": [],
+      "nullValueID": 1,
+      "passValueID": 2,
+      "onlineValueID": 110,
+      "validPassesValues": [
+        {
+          "id": 4,
+          "value": "Уважительная причина"
+        },
+        {
+          "id": 5,
+          "value": "Болезнь"
+        },
+        {
+          "id": 111,
+          "value": "Другой подтверждённый статус"
+        }
+      ],
+      "allowEdit": true,
+      "blockMessage": "",
+      "isControlEvent": false,
+      "maxMark": 10,
+      "controlEventID": null
+    },
+    "20005": {
+      "groups": [
+        {
+          "groupID": 30004,
+          "name": "ИКС-4"
+        }
+      ],
+      "students": [
+        {
+          "studentID": 60007,
+          "fullName": "Артём Сидоров",
+          "fio": "Артём Сидоров",
+          "groupID": 30004
+        },
+        {
+          "studentID": 60008,
+          "fullName": "Кира Смирнова",
+          "fio": "Кира Смирнова",
+          "groupID": 30004
+        }
+      ],
+      "dates": [
+        {
+          "dateID": 70005,
+          "value": "2026-12-15T00:00:00",
+          "text": "2026-12-15",
+          "onlyMarks": false,
+          "typeID": null,
+          "dateSave": null
+        },
+        {
+          "dateID": 71005,
+          "value": "2026-12-15T00:00:00",
+          "text": "Баллы",
+          "onlyMarks": true,
+          "typeID": 2,
+          "dateSave": null
+        }
+      ],
+      "values": [
+        {
+          "studentID": 60007,
+          "dateID": 70005,
+          "valueID": 2,
+          "mark": null
+        }
+      ],
+      "nullValueID": 1,
+      "passValueID": 2,
+      "onlineValueID": 110,
+      "validPassesValues": [
+        {
+          "id": 4,
+          "value": "Уважительная причина"
+        },
+        {
+          "id": 5,
+          "value": "Болезнь"
+        },
+        {
+          "id": 111,
+          "value": "Другой подтверждённый статус"
+        }
+      ],
+      "allowEdit": true,
+      "blockMessage": "",
+      "isControlEvent": false,
+      "maxMark": 10,
+      "controlEventID": null
+    },
+    "20006": {
+      "groups": [
+        {
+          "groupID": 30005,
+          "name": "ИКС-5"
+        }
+      ],
+      "students": [
+        {
+          "studentID": 60009,
+          "fullName": "Роман Волков",
+          "fio": "Роман Волков",
+          "groupID": 30005
+        }
+      ],
+      "dates": [
+        {
+          "dateID": 70006,
+          "value": "2026-12-15T00:00:00",
+          "text": "2026-12-15",
+          "onlyMarks": false,
+          "typeID": null,
+          "dateSave": null
+        },
+        {
+          "dateID": 71006,
+          "value": "2026-12-15T00:00:00",
+          "text": "Баллы",
+          "onlyMarks": true,
+          "typeID": 2,
+          "dateSave": null
+        }
+      ],
+      "values": [],
+      "nullValueID": 1,
+      "passValueID": 2,
+      "onlineValueID": 110,
+      "validPassesValues": [
+        {
+          "id": 4,
+          "value": "Уважительная причина"
+        },
+        {
+          "id": 5,
+          "value": "Болезнь"
+        },
+        {
+          "id": 111,
+          "value": "Другой подтверждённый статус"
+        }
+      ],
+      "allowEdit": true,
+      "blockMessage": "",
+      "isControlEvent": false,
+      "maxMark": 10,
+      "controlEventID": null
+    }
+  }
+}

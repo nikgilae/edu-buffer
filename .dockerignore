@@ -1,0 +1,13 @@
+.git
+.local
+.venv
+frontend/node_modules
+frontend/dist
+frontend/test-results
+artifacts
+*.zip
+*.har
+private
+**/__pycache__
+.env
+.env.*
