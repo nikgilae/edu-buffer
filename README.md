@@ -9,6 +9,7 @@
 3. [Архитектура, данные и обмен](specs/tech.md)
 4. [Структура проекта](specs/structure.md)
 5. [Приёмка](specs/acceptance.md)
+6. [Руководство пользователя](specs/user-guide.md)
 
 ## Демонстрация
 
