@@ -137,23 +137,37 @@ def calendar_events(data, modules, context, period):
             raise invalid()
         row_ids = sorted({key(value) for value in rows})
         group_ids = sorted({key(value) for value in group_list})
-        teacher_ids = {key(value) for value in teacher_list}
+        teacher_ids = {identifier for value in teacher_list if (identifier := maybe_key(value)) is not None}
         if not row_ids or not group_ids:
             issues.append({"module_external_id": module_id, "reason": "У события нет ключей строк или групп"})
             continue
         group_entries = records(info, "groups")
         teacher_entries = records(info, "teachers")
+        # The live calendar can omit nested row IDs even for an unambiguous
+        # event. The three top-level ID lists then identify a single pair.
+        single_pair = (
+            len(row_ids) == len(group_ids) == len(teacher_ids) == 1
+            and len(group_entries) == len(teacher_entries) == 1
+            and str(group_entries[0].get("groupID")) == group_ids[0]
+            and str(teacher_entries[0].get("teacherID")) in teacher_ids
+            and all(item.get("raspItemID") is None for item in group_entries + teacher_entries)
+            and maybe_key(info.get("groupID")) is None
+            and maybe_key(info.get("teacherID")) is None
+        )
         for group_id in group_ids:
             group_entries_for_id = [item for item in group_entries if key(item.get("groupID")) == group_id]
             candidates = {
                 str(item["raspItemID"]) for item in group_entries_for_id
                 if str(item.get("raspItemID")) in row_ids
             }
-            if not candidates and len(row_ids) == len(group_ids) == 1 and maybe_key(info.get("groupID")) == group_id:
+            if not candidates and (single_pair or (len(row_ids) == len(group_ids) == 1 and maybe_key(info.get("groupID")) == group_id)):
                 candidates = {row_ids[0]}
             selected = next(iter(candidates)) if len(candidates) == 1 else None
             teachers = [item for item in teacher_entries if str(item.get("raspItemID")) == selected and str(item.get("teacherID")) in teacher_ids]
             teachers_by_id = {key(item.get("teacherID")): text(item.get("fullName") or item.get("name")) for item in teachers}
+            if single_pair:
+                teacher = teacher_entries[0]
+                teachers_by_id[key(teacher.get("teacherID"))] = text(teacher.get("fullName") or teacher.get("name"))
             if not teachers_by_id and selected and str(info.get("raspItemID")) == selected and str(info.get("teacherID")) in teacher_ids:
                 teachers_by_id[key(info["teacherID"])] = text(info.get("teacherFullName") or info.get("teacherName"))
             teacher_id = next(iter(teachers_by_id)) if len(teachers_by_id) == 1 else None

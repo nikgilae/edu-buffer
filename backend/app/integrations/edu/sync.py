@@ -144,7 +144,9 @@ def refresh(conn: Connection, period: date, kind: str | None = None, reader: Edu
             reader = reader or EduReader(context)
             settings = reader.settings()
             records(settings, "timeTables")
-            records(settings, "courses")
+            courses = settings.get("courses")
+            if not isinstance(courses, list) or any(type(course) is not int for course in courses):
+                raise ReadError("contract", "Edu вернул некорректный список курсов")
             types = {identifier: text(item.get("label"), f"Тип встречи {identifier}") for identifier, item in
                      index_by(records(reader.types(), "lessonsTypes"), "id").items()}
             catalog = index_by(records(reader.catalog(), "list"), "id")

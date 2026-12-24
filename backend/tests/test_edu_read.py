@@ -8,7 +8,7 @@ from psycopg.rows import dict_row
 from app.config import DATABASE_URL
 from app.integrations.edu.normalize import calendar_events, normalize_journal, normalize_module
 from app.integrations.edu.reader import (
-    CALENDAR, CATALOG, JOURNAL, MODULE, Context, EduReader, FixtureTransport, ReadError,
+    CALENDAR, CATALOG, JOURNAL, MODULE, SETTINGS, Context, EduReader, FixtureTransport, ReadError,
 )
 from app.integrations.edu.sync import read_journal, refresh, refresh_state
 from app.storage.catalog import visible_lessons, visible_plan
@@ -85,6 +85,30 @@ class ContractsTest(unittest.TestCase):
         unexpected["values"][0]["valueID"] = 999
         self.assertEqual(normalize_journal(unexpected, "30001", date_of_lesson)["students"][0]["status"], "unknown")
 
+    def test_calendar_single_pair_with_missing_nested_row_ids(self):
+        reader = EduReader(CONTEXT)
+        entry = reader.catalog()["list"][0]
+        module = normalize_module(entry, reader.module(str(entry["id"])), reader.versions(str(entry["id"])), {}, CONTEXT)
+        event = reader.calendar(PERIOD)["raspList"][0]
+        info = event["info"]
+        info.update(raspItemID=99999, groupID=0, teacherID=None)
+        info["groups"][0]["raspItemID"] = None
+        info["teachers"][0]["raspItemID"] = None
+        lessons, issues = calendar_events({"raspList": [event]}, [module], CONTEXT, PERIOD)
+        self.assertEqual(issues, [])
+        self.assertEqual((lessons[0]["rasp_row_id"], lessons[0]["group_external_id"], lessons[0]["external_teacher_id"]),
+                         ("20001", "30001", "10001"))
+        event["raspItemsIDs"].append(20002)
+        lessons, issues = calendar_events({"raspList": [event]}, [module], CONTEXT, PERIOD)
+        self.assertIsNone(lessons[0]["rasp_row_id"])
+        self.assertEqual(len(issues), 1)
+        event["raspItemsIDs"] = [20001]
+        event["teachersIDs"] = [0]
+        info["teachers"][0]["teacherID"] = 0
+        lessons, issues = calendar_events({"raspList": [event]}, [module], CONTEXT, PERIOD)
+        self.assertIsNone(lessons[0]["external_teacher_id"])
+        self.assertEqual(len(issues), 1)
+
     def test_group_filter_and_ambiguous_column(self):
         reader = EduReader(CONTEXT)
         data = reader.journal("20005")
@@ -141,6 +165,13 @@ class PersistenceTest(unittest.TestCase):
         assignment = self.conn.execute("SELECT module_id FROM assignments JOIN accounts ON account_id=accounts.id WHERE login='teacher.demo'").fetchone()
         self.assertEqual(assignment["module_id"], "M1")
         self.assertEqual([r["plan_row_id"] for r in visible_plan(self.conn,self.responsible,"M1",[])],["P1","P2","P3"])
+
+    def test_calendar_settings_with_course_numbers(self):
+        settings = EduReader(CONTEXT).settings()
+        settings["courses"] = [1, 2, 3]
+        result = refresh(self.conn, PERIOD, reader=EduReader(CONTEXT, ControlledTransport({SETTINGS: (200, {"state": 1, "data": settings})})))
+        self.assertEqual(result["status"], "ok")
+        self.assertEqual(result["settings"]["courses"], [1, 2, 3])
 
     def test_failed_refresh_preserves_success_timestamp_and_data(self):
         original = refresh_state(self.conn, CONTEXT.key, PERIOD)
